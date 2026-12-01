@@ -26,6 +26,12 @@ listas.camara = lambda data: [v]
 listas.senado = lambda data: []
 T.quando = lambda data: "hoje"
 T.gravar = lambda *a, **k: None
+# destaques fictícios: um aprovado (supressão de artigo) e um rejeitado
+T.destaques_camara = lambda prop, data: [
+    {"id": "SIMULACAO-D1", "registro": "2026-12-02T20:00:00", "resultado": "Suprimido o texto.",
+     "abertura": "Votação do DTQ 4 (NOVO): Destaque para Votação em Separado do art. 12 do Substitutivo ao Projeto de Lei nº 4.675, de 2025, com vistas à sua supressão, apresentado ao PL 4675/2025 (161, I)."},
+    {"id": "SIMULACAO-D2", "registro": "2026-12-02T20:20:00", "resultado": "Mantido o texto.",
+     "abertura": "Votação do DTQ 7 (PL): Destaque para Votação em Separado do art. 3º do Substitutivo ao Projeto de Lei nº 4.675, de 2025, apresentado ao PL 4675/2025 (161, I)."}]
 gerar = T.gerar
 
 

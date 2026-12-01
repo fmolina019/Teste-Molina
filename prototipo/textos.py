@@ -272,6 +272,91 @@ def frase_governo(v):
             s[0].upper() + s[1:] + ".")
 
 
+# ------------------------------------------------------------------ destaques
+# resultado típico de destaque; a abertura (descUltimaAberturaVotacao) sozinha engana, porque
+# votações seguintes, como requerimentos, herdam a abertura do último destaque
+RES_DESTAQUE = re.compile(r"(Suprimid|Mantid|Aprovad[oa]s? (a|as|o) (Emenda|Destaque)|Rejeitad[oa]s? (a|as|o) (Emenda|Destaque))")
+
+
+def destaques_camara(id_prop, data):
+    """Todas as votações de destaque da matéria no dia, nominais ou simbólicas, com o que cada uma tratava."""
+    cr = c.Cronometro()
+    out = []
+    for v in c.camara_listar(data, cr):
+        if not str(v["id"]).startswith(f"{id_prop}-"):
+            continue
+        d = c.get_json(f"{c.CAMARA}/votacoes/{v['id']}", "camara", "detalhe").get("dados", {})
+        ab = d.get("descUltimaAberturaVotacao") or ""
+        res = d.get("descricao") or v.get("descricao") or ""
+        if ("DTQ" in ab or ab.startswith("Destaque")) and RES_DESTAQUE.match(res):
+            out.append({"id": v["id"], "registro": d.get("dataHoraRegistro"), "abertura": ab,
+                        "resultado": d.get("descricao") or v.get("descricao") or ""})
+    return sorted(out, key=lambda x: x["registro"] or "")
+
+
+def autores_destaque(txt):
+    nomes = []
+    for a in [x.strip() for x in txt.split(",") if x.strip()]:
+        if a.startswith("Fdr ") or a.lower().startswith("federação "):
+            fed = re.sub(r"^(Fdr|Federação)\s+", "", a, flags=re.I).replace(" ", "-")
+            nomes.append("da federação " + "-".join(partido(x) if x.upper() == x else x for x in fed.split("-")))
+        else:
+            sig = a.upper()
+            nomes.append(f"{'da' if sig in FEMININO else 'do'} {partido(sig) if sig in PARTIDO else a}")
+    if len(nomes) <= 1:
+        return nomes[0] if nomes else ""
+    return "de " + ", ".join(n.split(" ", 1)[1] for n in nomes[:-1]) + " e " + nomes[-1].split(" ", 1)[1]
+
+
+def efeito_destaque(x):
+    """Frase objetiva do que um destaque APROVADO mudou no texto, só com o que a API informa."""
+    ab, r = x["abertura"], x["resultado"]
+    if not re.match(r"(Suprimid|Aprovad)", r) or re.match(r"Aprovada a preferência", r):
+        return None
+    m = re.match(r"Votação do DTQ \d+ \(([^)]*)\):\s*(.*)", ab)
+    autores, resto = (m.group(1), m.group(2)) if m else ("", ab)
+    resto = re.sub(r",?\s*apresentad[oa] (ao|à|a) [^,]*?\(161, [IV]+\)\.?\s*$", "", resto).strip().rstrip(".")
+    obj = re.sub(r"^(Destaque para Votação em Separado|Destaque para Proposição Autônoma|Destaque de Emenda[^,]*?|Destaque)\s*(do\(a\)|de|do|da)?\s*", "", resto)
+    obj = re.sub(r"^(do\(a\)\s*)?Destaque para Proposição Autônoma\s*(do|da|dos|das)?\s*", "", obj)
+    obj = obj.replace(", com vistas à sua supressão", "").replace("do(a) ", "")
+    obj = re.sub(r"^art\. (\S+) d[oa] (Projeto|Substitutivo|Proposta|Medida|PEC|PL)\b.*$", r"o artigo \1", obj)
+    obj = re.sub(r"\bart\. ", "artigo ", obj)
+    obj = re.sub(r"^(da |a )?expressão", "a expressão", obj)
+    obj = re.sub(r"^(do |o )?artigo", "o artigo", obj)
+    quem = autores_destaque(autores)
+    if "Proposição Autônoma" in resto:
+        return quem, f"separou do texto {obj}, que vai tramitar como um projeto à parte", False
+    if "Votação em Separado" in resto:
+        return quem, f"retirou do texto {obj}", False
+    em = re.search(r"Emendas? [^.;]*?(nº\s*[\d.]+)?(?=[.;]|$)", r)
+    nome = (em.group(0) if em else "uma emenda").strip().rstrip(".")
+    return quem, f"incluiu no texto a {nome.lower()}", True
+
+
+def paragrafo_destaques(destaques, casa_pl):
+    if not destaques:
+        return None, []
+    efeitos = [(x, efeito_destaque(x)) for x in destaques]
+    aprov = [(x, e) for x, e in efeitos if e]
+    rej = len(efeitos) - len(aprov)
+    alertas = [f"{x['id']}: a API não traz o conteúdo da emenda aprovada; completar o que ela muda" for x, e in aprov if e[2]]
+    alertas += [f"{x['id']}: revisar a linguagem do trecho do destaque (vem da descrição oficial)" for x, e in aprov]
+    if not aprov:
+        return topico("Texto-base foi mantido.",
+                      f"{plural(rej, 'O destaque votado', 'Os ' + num(rej) + ' destaques votados')} depois, para tentar mudar o texto, "
+                      f"{plural(rej, 'foi rejeitado', 'foram rejeitados')}."), alertas
+    if len(aprov) == 1:
+        quem, acao, _ = aprov[0][1]
+        corpo = f"Depois da votação principal, os {casa_pl} aprovaram um destaque {quem} que {acao}."
+    else:
+        partes = [f"Um {quem} {acao}" if k == 0 else f"outro, {quem}, {acao}" for k, (_, (quem, acao, _)) in enumerate(aprov)]
+        corpo = (f"Depois da votação principal, os {casa_pl} aprovaram {num(len(aprov))} destaques que mudaram o texto. "
+                 + "; ".join(partes) + ".")
+    if rej:
+        corpo += f" {plural(rej, 'Outro destaque foi rejeitado', 'Outros ' + num(rej) + ' destaques foram rejeitados')}."
+    return topico(plural(len(aprov), "Destaque aprovado mudou o texto.", "Destaques aprovados mudaram o texto."), corpo), alertas
+
+
 def topico(t, resto=""):
     """Parágrafo com frase-título no padrão da redação: o span envolve o parágrafo inteiro e o
     strong só a frase-título. Ex.: <p><span class="topicText"><strong>Título.</strong> Resto.</span></p>"""
@@ -311,6 +396,8 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
     pg = paragrafo_governo(vu)
     if pg:
         corpo.append(pg)
+    if ctx.get("_par_destaques"):
+        corpo.append(ctx["_par_destaques"])
     m = frase_minoria(h, meritos, nomes_turno, casa_pl)
     if m:
         t, _, resto = m.partition(". ")
@@ -413,6 +500,8 @@ def texto_partidos(ctx, meritos, h, nomes_turno, data):
     pg = paragrafo_governo(vu)
     if pg:
         corpo.append(pg)
+    if ctx.get("_par_destaques"):
+        corpo.append(ctx["_par_destaques"])
     corpo += secoes
     corpo += [paragrafo(ctx["paragrafos"][i]) for i in ctx.get("paragrafos_partido", [])]
     if aprovado and nomes_turno[-1] != "primeiro turno" and ctx.get("fechamento"):
@@ -420,8 +509,9 @@ def texto_partidos(ctx, meritos, h, nomes_turno, data):
     return titulo, "\n\n".join(corpo)
 
 
-def gerar(ctx, data, votacoes=None):
+def gerar(ctx, data, votacoes=None, destaques=None):
     camara = ctx["casa"] == "camara"
+    ctx = dict(ctx)
     if votacoes is None:
         votacoes = listas.camara(data) if camara else listas.senado(data)
     da_materia = [v for v in votacoes if str(v["pauta"]["id_proposicao"]) == str(ctx["id_proposicao"])]
@@ -440,6 +530,19 @@ def gerar(ctx, data, votacoes=None):
     nomes_turno = [turno(v) for v in meritos]
     if len(set(nomes_turno)) < len(nomes_turno):  # ex. duas votações "turno único": numera
         nomes_turno = [f"votação {k + 1}" for k in range(len(meritos))]
+    if destaques is None:
+        try:
+            destaques = destaques_camara(ctx["id_proposicao"], data) if camara else []
+        except Exception as e:  # sem destaques não impede o texto; vira alerta
+            destaques, notas["alertas"] = [], notas["alertas"] + [f"destaques não consultados: {e}"]
+    ultimo_merito = meritos[-1]["pauta"].get("encerrada_em") or ""
+    destaques = [x for x in destaques if (x["registro"] or "") > (meritos[0]["pauta"].get("encerrada_em") or "")]
+    par, al = paragrafo_destaques(destaques, "deputados" if camara else "senadores")
+    ctx["_par_destaques"] = par
+    notas["alertas"] += al
+    notas["destaques"] = [{"id": x["id"], "abertura": x["abertura"], "resultado": x["resultado"],
+                           "aprovado": bool(efeito_destaque(x))} for x in destaques]
+    notas.pop("destaques_nao_cobertos", None)
     h = historico(meritos)
     textos = {"geral": texto_geral(ctx, meritos, h, nomes_turno, data)}
     textos["partidos"] = texto_partidos(ctx, meritos, h, nomes_turno, data)
