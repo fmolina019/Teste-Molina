@@ -268,11 +268,25 @@ def frase_governo(v):
         partes.append("a oposição orientou " + trad.get(o, o.lower()) if o in ("Sim", "Não", "Obstrução")
                       else "a oposição " + trad.get(o, o.lower()))
     s = " e ".join(partes)
-    return "<span class=\"topicText\">Governo e oposição se dividiram.</span> " if g and o and g != o and g in ("Sim", "Não") and o in ("Sim", "Não") else "", s[0].upper() + s[1:] + "."
+    return ("Governo e oposição se dividiram." if g and o and g != o and g in ("Sim", "Não") and o in ("Sim", "Não") else "",
+            s[0].upper() + s[1:] + ".")
+
+
+def topico(t, resto=""):
+    """Parágrafo com frase-título no padrão da redação: o span envolve o parágrafo inteiro e o
+    strong só a frase-título. Ex.: <p><span class="topicText"><strong>Título.</strong> Resto.</span></p>"""
+    return f'<p><span class="topicText"><strong>{esc(t)}</strong>{" " + esc(resto) if resto else ""}</span></p>'
+
+
+def paragrafo_governo(v):
+    t, txt = frase_governo(v)
+    if not txt:
+        return None
+    return topico(t, txt) if t else f"<p>{esc(txt)}</p>"
 
 
 def paragrafo(p):
-    return f"<p><span class=\"topicText\">{esc(p['topico'])}</span> {esc(p['texto'])}</p>"
+    return topico(p["topico"], p["texto"])
 
 
 def texto_geral(ctx, meritos, h, nomes_turno, data):
@@ -293,13 +307,14 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
     else:
         top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'}{em_turno or (' em turno único' if nomes_turno[0] == 'turno único' else '')}."
     corpo = [f"<p>{esc(lead)}</p>", "<h2>Como foi a votação</h2>",
-             f"<p><span class=\"topicText\">{esc(top)}</span> {esc(frase_placar(meritos, nomes_turno))}</p>"]
-    gtop, gtxt = frase_governo(vu)
-    if gtxt:
-        corpo.append(f"<p>{gtop}{esc(gtxt)}</p>")
+             topico(top, frase_placar(meritos, nomes_turno))]
+    pg = paragrafo_governo(vu)
+    if pg:
+        corpo.append(pg)
     m = frase_minoria(h, meritos, nomes_turno, casa_pl)
     if m:
-        corpo.append(f"<p>{esc(m)}</p>")
+        t, _, resto = m.partition(". ")
+        corpo.append(topico(t + "." if resto else m, resto))
     corpo.append(bloco_listas(listas_por_voto(h.values(), nomes_turno)))
     corpo += [paragrafo(p) for p in ctx["paragrafos"]]
     if aprovado and not falta_2o and ctx.get("fechamento"):
@@ -365,13 +380,12 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
         via = (", seguindo a federação " + "-".join(partido(x) for x in ori.split("(via ")[1].rstrip(")").replace("Fdr ", "").split("-"))) if "(via " in ori else ""
         if base in trad:
             seguiu = sum(1 for r in membros if r["votos"][ult] == base)
-            corpo.append(f"<p><span class=\"topicText\">Partido orientou voto {trad[base]}{esc(via)}.</span> "
-                         + esc(("Todos os " + num(len(membros)) + " " + casa_pl + " seguiram a orientação" if seguiu == len(membros)
-                                     else "A orientação foi seguida por " + num(seguiu) + " dos " + num(len(membros)) + " " + casa_pl)
-                               + (turno_txt + "." if turno_txt else ".")
-                               if len(membros) > 1 else "") + "</p>")
+            corpo.append(topico(f"Partido orientou voto {trad[base]}{via}.",
+                                (("Todos os " + num(len(membros)) + " " + casa_pl + " seguiram a orientação" if seguiu == len(membros)
+                                  else "A orientação foi seguida por " + num(seguiu) + " dos " + num(len(membros)) + " " + casa_pl)
+                                 + (turno_txt + "." if turno_txt else ".")) if len(membros) > 1 else ""))
         else:
-            corpo.append(f"<p><span class=\"topicText\">Partido {esc('liberou o voto' if base == 'Liberado' else 'orientou ' + base.lower())}{esc(via)}.</span></p>")
+            corpo.append(topico(f"Partido {'liberou o voto' if base == 'Liberado' else 'orientou ' + base.lower()}{via}."))
     g = listas_por_voto(membros, nomes_turno, com_partido=False)
     corpo.append(bloco_listas(g))
     sem = sorted((r for r in membros if all(x not in VOTOU for x in r["votos"])), key=lambda r: listas.sem_acento(r["nome"]))
@@ -396,9 +410,9 @@ def texto_partidos(ctx, meritos, h, nomes_turno, data):
     lead = (placar_casa.strip() + f" Veja como votaram os {casa_pl} de cada um dos {num(len(siglas))} partidos, "
             "do maior para o menor.")
     corpo = [f"<p>{esc(lead)}</p>"]
-    gtop, gtxt = frase_governo(vu)
-    if gtxt:
-        corpo.append(f"<p>{gtop}{esc(gtxt)}</p>")
+    pg = paragrafo_governo(vu)
+    if pg:
+        corpo.append(pg)
     corpo += secoes
     corpo += [paragrafo(ctx["paragrafos"][i]) for i in ctx.get("paragrafos_partido", [])]
     if aprovado and nomes_turno[-1] != "primeiro turno" and ctx.get("fechamento"):
