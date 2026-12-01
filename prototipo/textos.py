@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""Gera os textos jornalísticos de uma matéria votada no Plenário, a partir das listas.
+
+  1. texto geral  — "Deputados aprovam X; veja como cada um votou", com a lista completa
+                    de quem votou contra e a favor (a menor primeiro).
+  2. um texto por partido — "Como o PL votou no X? Veja nome por nome".
+
+Junta todas as votações de mérito da matéria no dia (ex. primeiro e segundo turno) e marca
+quem mudou: "votou a favor no segundo turno", "não votou no segundo turno", "votou apenas
+no segundo turno". Rodar de novo quando sair outra votação atualiza os textos.
+
+O contexto da lei vem de um arquivo JSON escrito antes (contexto/*.json): nada é inventado
+aqui, só montado a partir dos dados oficiais e desse contexto.
+
+Uso:
+  python3 textos.py --contexto contexto/pl_big_techs.json --data 2026-12-02
+Saída: saida/textos/<casa>/<data>/<id_proposicao>/geral.html, partido_<sigla>.html, notas.json
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import re
+from collections import Counter
+
+import coletor as c
+import listas
+
+OUT = c.SAIDA / "textos"
+BRT = dt.timezone(dt.timedelta(hours=-3))
+
+# siglas da API → grafia do manual (como no texto publicado do 6x1)
+PARTIDO = {"UNIÃO": "União", "REPUBLICANOS": "Republicanos", "PODE": "Podemos", "NOVO": "Novo",
+           "AVANTE": "Avante", "SOLIDARIEDADE": "Solidariedade", "REDE": "Rede", "CIDADANIA": "Cidadania",
+           "MISSÃO": "Missão", "S/Partido": "sem partido", None: "sem partido"}
+EXTENSO = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"]
+EXTENSO_F = {1: "uma", 2: "duas"}
+DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"]
+
+
+FEMININO = {"REDE"}
+
+
+def partido(s):
+    return PARTIDO.get(s, s)
+
+
+def art(sig):
+    return "a" if sig in FEMININO else "o"
+
+
+def num(n: int, fem=False) -> str:
+    """Manual: zero a dez por extenso; cem e mil também; 11 a 9.999 em algarismos."""
+    if fem and n in EXTENSO_F:
+        return EXTENSO_F[n]
+    if 0 <= n <= 10:
+        return EXTENSO[n]
+    if n in (100, 1000):
+        return {100: "cem", 1000: "mil"}[n]
+    return f"{n:,}".replace(",", ".")
+
+
+def plural(n, um, varios):
+    return um if n == 1 else varios
+
+
+def esc(s) -> str:
+    return html.escape(str(s), quote=False)
+
+
+# ------------------------------------------------------------------ classificar votações
+def tipo_votacao(v) -> str:
+    o, r = v["pauta"].get("o_que_foi_votado") or "", str(v["pauta"].get("resultado") or "")
+    if "DTQ" in o or "Destaque" in o:
+        return "destaque"
+    if re.search(r"Requerimento|Recurso|preferência", r + " " + o):
+        return "requerimento"
+    if "turno" in (o + r).lower() or re.match(r"(Aprovad|Rejeitad)[oa] (o|a) (Projeto|Substitutivo|Subemenda|Medida|Proposta)", r):
+        return "merito"
+    if v["pauta"]["casa"].startswith("Senado") and not re.search(r"Emenda", o):
+        return "merito"
+    return "outro"
+
+
+def turno(v) -> str:
+    t = ((v["pauta"].get("o_que_foi_votado") or "") + " " + str(v["pauta"].get("resultado") or "")).lower()
+    for k in ("primeiro turno", "segundo turno"):
+        if k in t:
+            return k
+    return "turno único"
+
+
+def placar(v) -> Counter:
+    return Counter(p["voto"] for p in v["lista_nominal"])
+
+
+def minimo(materia: str, camara: bool, votos: Counter) -> int:
+    tipo = materia.split()[0] if materia else ""
+    if tipo == "PEC":
+        return 308 if camara else 49
+    if tipo == "PLP":
+        return 257 if camara else 41
+    return (votos["Sim"] + votos["Não"] + votos["Abstenção"]) // 2 + 1  # maioria simples dos votos
+
+
+def ampla(v, camara) -> bool:
+    """Só chama de "ampla maioria" quando é incontestável: Sim ao menos 25% acima do mínimo
+    exigido e pelo menos o triplo dos votos contrários."""
+    p = placar(v)
+    return p["Sim"] >= 1.25 * minimo(v["pauta"]["materia"], camara, p) and p["Sim"] >= 3 * p["Não"]
+
+
+def orientacao(v, quem: str) -> str | None:
+    for o in v.get("orientacoes_brutas", []):
+        nome = o.get("lideranca") or o.get("partido") or ""
+        if nome.lower() == quem.lower():
+            ori = o.get("orientacao") or o.get("voto")
+            return ori.capitalize() if ori else None
+    return None
+
+
+def quando(data: str) -> str:
+    d = dt.date.fromisoformat(data)
+    hoje = dt.datetime.now(BRT).date()
+    if d == hoje:
+        return "hoje"
+    if 0 < (hoje - d).days < 7:
+        return f"na {DIAS[d.weekday()]} ({d.day})" if d.weekday() < 5 else f"no {DIAS[d.weekday()]} ({d.day})"
+    return f"em {d.day} de {['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][d.month-1]}"
+
+
+# ------------------------------------------------------------------ montar
+def historico(meritos):
+    """Para cada parlamentar: o voto em cada votação de mérito, em ordem."""
+    h = {}
+    for k, v in enumerate(meritos):
+        for p in v["lista_nominal"]:
+            r = h.setdefault(p["id"], {"nome": p["nome"], "partido": p["partido"], "uf": p["uf"], "votos": [None] * len(meritos)})
+            r["votos"][k] = p["voto"]
+            r["partido"], r["uf"] = p["partido"], p["uf"]  # partido na última votação
+    return h
+
+
+ROTULO = {"Sim": "a favor", "Não": "contra", "Abstenção": "abstenção", "Obstrução": "obstrução"}
+VOTOU = ("Sim", "Não", "Abstenção", "Obstrução")
+
+
+def grupo_e_nota(r, nomes_turno):
+    """Grupo do parlamentar (pelo primeiro voto válido) e a nota de mudança, como no texto do 6x1."""
+    vs = r["votos"]
+    validos = [(k, x) for k, x in enumerate(vs) if x in VOTOU]
+    if not validos:
+        return None, ""
+    k0, g = validos[0]
+    notas = []
+    if k0 > 0:
+        so = [nomes_turno[k] for k, _ in validos]
+        notas.append("votou apenas no " + " e no ".join(so))
+    for k in range(k0 + 1, len(vs)):
+        x = vs[k]
+        if x not in VOTOU:
+            notas.append(f"não votou no {nomes_turno[k]}")
+        elif x != g:
+            notas.append(f"votou {ROTULO.get(x, x.lower())} da proposta no {nomes_turno[k]}" if x in ("Sim", "Não")
+                         else f"registrou {ROTULO.get(x, x.lower())} no {nomes_turno[k]}")
+    return g, "; ".join(notas)
+
+
+def item(r, nota):
+    s = f"{esc(r['nome'])} ({esc(partido(r['partido']))}-{esc(r['uf'])})"
+    return f"<li>{s}{' - ' + esc(nota) if nota else ''}</li>"
+
+
+def listas_por_voto(rs, nomes_turno):
+    g = {}
+    for r in sorted(rs, key=lambda r: listas.sem_acento(r["nome"]).lower()):
+        voto, nota = grupo_e_nota(r, nomes_turno)
+        if voto:
+            g.setdefault(voto, []).append(item(r, nota))
+    return g
+
+
+def ordem_grupos(g):
+    """Sim e Não, o menor primeiro; abstenção e obstrução depois."""
+    principais = sorted([k for k in ("Sim", "Não") if k in g], key=lambda k: len(g[k]))
+    return principais + [k for k in ("Abstenção", "Obstrução") if k in g]
+
+
+TITULO_LISTA = {"Sim": "votaram a favor", "Não": "votaram contra", "Abstenção": "se abstiveram",
+                "Obstrução": "registraram obstrução"}
+
+
+def bloco_listas(g, primeira_frase=True):
+    out = []
+    for i, k in enumerate(ordem_grupos(g)):
+        cab = (f"Veja a lista de todos os que {TITULO_LISTA[k]}:" if i == 0 and primeira_frase
+               else TITULO_LISTA[k][0].upper() + TITULO_LISTA[k][1:] + ":")
+        out.append(f"<p>{cab}</p>\n<ul>\n" + "\n".join(g[k]) + "\n</ul>")
+    return "\n".join(out)
+
+
+def frase_placar(meritos, nomes_turno):
+    partes = []
+    for k, v in enumerate(meritos):
+        p = placar(v)
+        s = f"{p['Sim']} votos a favor e {p['Não']} contra" if k == 0 else f"{p['Sim']} a favor e {p['Não']} contra"
+        if p["Abstenção"]:
+            s += f", com {num(p['Abstenção'], fem=True)} {plural(p['Abstenção'], 'abstenção', 'abstenções')}"
+        partes.append(s)
+    if len(meritos) == 1:
+        return f"Foram {partes[0]}."
+    turnos = [nomes_turno[0].replace(" turno", "")] + nomes_turno[1:]
+    return "; ".join(f"{'No ' + turnos[0] if k == 0 else 'no ' + turnos[k]}, foram {s}" for k, s in enumerate(partes)) + "."
+
+
+def frase_minoria(h, meritos, nomes_turno, casa_pl):
+    """Partido que mais contribuiu para o lado menor e, havendo segundo turno, o que mudou nele."""
+    p0 = placar(meritos[0])
+    lado = "Não" if p0["Não"] <= p0["Sim"] else "Sim"
+    nome_lado = "votaram contra" if lado == "Não" else "votaram a favor"
+    membros = [r for r in h.values() if r["votos"][0] == lado]
+    if not membros:
+        return ""
+    cont = Counter(partido(r["partido"]) for r in membros)
+    sig, n = cont.most_common(1)[0]
+    frac = n / len(membros)
+    if frac == 1:
+        quanto = "Todos"
+    elif frac > 0.5:
+        quanto = "Mais da metade"
+    elif frac >= 0.45:
+        quanto = "Quase metade"
+    else:
+        quanto = None
+    s = (f"{quanto} dos {casa_pl} que {nome_lado} são do {sig}." if quanto
+         else f"O {sig} tem a maior parte dos {casa_pl} que {nome_lado}: {num(n)} de {num(len(membros))}.")
+    if len(meritos) > 1:
+        ult = len(meritos) - 1
+        nao = sum(1 for r in membros if r["votos"][ult] not in VOTOU)
+        troca = sum(1 for r in membros if r["votos"][ult] in VOTOU and r["votos"][ult] != lado)
+        extra = []
+        if nao:
+            extra.append(f"{num(nao)} não {plural(nao, 'votou', 'votaram')}")
+        if troca:
+            extra.append(f"{num(troca)} {plural(troca, 'trocou', 'trocaram')} de voto")
+        if extra:
+            s += f" No {nomes_turno[ult]}, " + ", enquanto ".join(extra) + "."
+    return s
+
+
+def frase_governo(v):
+    g, o = orientacao(v, "Governo"), orientacao(v, "Oposição")
+    if not g and not o:
+        return ""
+    trad = {"Sim": "a favor", "Não": "contra", "Liberado": "liberou o voto", "Obstrução": "pela obstrução"}
+    partes = []
+    if g:
+        partes.append("o governo orientou a base a votar " + trad.get(g, g.lower()) if g in ("Sim", "Não")
+                      else "o governo " + trad.get(g, g.lower()))
+    if o:
+        partes.append("a oposição orientou " + trad.get(o, o.lower()) if o in ("Sim", "Não", "Obstrução")
+                      else "a oposição " + trad.get(o, o.lower()))
+    s = " e ".join(partes)
+    return "<span class=\"topicText\">Governo e oposição se dividiram.</span> " if g and o and g != o and g in ("Sim", "Não") and o in ("Sim", "Não") else "", s[0].upper() + s[1:] + "."
+
+
+def paragrafo(p):
+    return f"<p><span class=\"topicText\">{esc(p['topico'])}</span> {esc(p['texto'])}</p>"
+
+
+def texto_geral(ctx, meritos, h, nomes_turno, data):
+    camara = ctx["casa"] == "camara"
+    v0, vu = meritos[0], meritos[-1]
+    aprovado = str(vu["pauta"]["resultado"]).startswith("Aprovad") or "Aprovad" in str(vu["pauta"]["resultado"])[:40]
+    quem, casa_pl, casa = ("Deputados", "deputados", "a Câmara dos Deputados") if camara else ("Senadores", "senadores", "o Senado")
+    titulo = f"{quem} {'aprovam' if aprovado else 'rejeitam'} {ctx['apelido']}; veja como cada um votou"
+    com = "Com ampla maioria, " if all(ampla(v, camara) for v in meritos) and aprovado else ""
+    falta_2o = aprovado and nomes_turno[-1] == "primeiro turno"
+    em_turno = " em primeiro turno" if falta_2o else ""
+    seguinte = ("A proposta ainda precisa ser votada em segundo turno antes de seguir adiante." if falta_2o
+                else ctx["proximo_passo_lead"] if aprovado else "")
+    lead = (f"{com}{casa if com else casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)}{em_turno} "
+            f"{ctx['apresentacao_lead']}. {seguinte}").strip()
+    if len(meritos) > 1:
+        top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'} em {num(len(meritos))} turnos."
+    else:
+        top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'}{em_turno or (' em turno único' if nomes_turno[0] == 'turno único' else '')}."
+    corpo = [f"<p>{esc(lead)}</p>", "<h2>O que aconteceu</h2>",
+             f"<p><span class=\"topicText\">{esc(top)}</span> {esc(frase_placar(meritos, nomes_turno))}</p>"]
+    gtop, gtxt = frase_governo(vu)
+    if gtxt:
+        corpo.append(f"<p>{gtop}{esc(gtxt)}</p>")
+    m = frase_minoria(h, meritos, nomes_turno, casa_pl)
+    corpo.append(bloco_listas(listas_por_voto(h.values(), nomes_turno)).replace(
+        "<p>Veja", f"<p>{esc(m)} Veja", 1) if m else bloco_listas(listas_por_voto(h.values(), nomes_turno)))
+    corpo += [paragrafo(p) for p in ctx["paragrafos"]]
+    if aprovado and not falta_2o and ctx.get("fechamento"):
+        corpo.append(paragrafo(ctx["fechamento"]))
+    return titulo, "\n".join(corpo)
+
+
+def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
+    camara = ctx["casa"] == "camara"
+    membros = [r for r in h.values() if r["partido"] == sig]
+    nome = partido(sig)
+    vu = meritos[-1]
+    aprovado = "Aprovad" in str(vu["pauta"]["resultado"])[:40]
+    casa_pl, casa = ("deputados", "a Câmara") if camara else ("senadores", "o Senado")
+    a = art(sig)
+    titulo = ctx.get("titulo_partido", "Como {art} {partido} votou no {apelido}? Veja nome por nome").format(
+        art=a.upper() if False else a, partido=nome, apelido=ctx["apelido"])
+    titulo = titulo[0].upper() + titulo[1:]
+    ult = len(meritos) - 1
+    cont = Counter(r["votos"][ult] for r in membros)
+    nv = sum(1 for r in membros if r["votos"][ult] not in VOTOU)
+    pt = placar(vu)
+    turno_txt = f" no {nomes_turno[ult]}" if len(meritos) > 1 else ""
+    obj = ctx.get("nome_curto", ctx["apelido"])
+    fim = (f"{turno_txt} da votação {ctx.get('prep_curto', 'do')} {obj}, que {casa} "
+           f"{'aprovou' if aprovado else 'rejeitou'} {quando(data)} por {pt['Sim']} votos a {pt['Não']}.")
+    if len(membros) == 1:
+        r = membros[0]
+        x = r["votos"][ult]
+        acao = {"Sim": "votou a favor", "Não": "votou contra", "Abstenção": "se absteve", "Obstrução": "registrou obstrução"}.get(x, "não votou")
+        lead = f"{'A única' if False else 'O único'} {casa_pl[:-1]} {'da' if a == 'a' else 'do'} {nome}, {r['nome']} ({r['uf']}), {acao}{fim}"
+    else:
+        partes = []
+        if cont["Sim"]:
+            partes.append(f"{num(cont['Sim'])} {plural(cont['Sim'], 'votou', 'votaram')} a favor")
+        if cont["Não"]:
+            partes.append(f"{num(cont['Não'])} {'contra' if cont['Sim'] else plural(cont['Não'], 'votou contra', 'votaram contra')}")
+        if cont["Abstenção"]:
+            partes.append(f"{num(cont['Abstenção'], fem=True)} {plural(cont['Abstenção'], 'se absteve', 'se abstiveram')}")
+        if cont["Obstrução"]:
+            partes.append(f"{num(cont['Obstrução'])} {plural(cont['Obstrução'], 'registrou', 'registraram')} obstrução")
+        resumo = (", ".join(partes[:-1]) + " e " + partes[-1]) if len(partes) > 1 else (partes[0] if partes else "nenhum votou")
+        unanime = [k for k in VOTOU if cont[k] == len(membros)]
+        if unanime:
+            acao = {"Sim": "votaram a favor", "Não": "votaram contra", "Abstenção": "se abstiveram", "Obstrução": "registraram obstrução"}[unanime[0]]
+            lead = f"Os {num(len(membros))} {casa_pl} {'da' if a == 'a' else 'do'} {nome} {acao}{fim}"
+        else:
+            lead = f"Dos {num(len(membros))} {casa_pl} {'da' if a == 'a' else 'do'} {nome}, {resumo}{fim}"
+        if nv:
+            lead += f" Outros {num(nv)} não votaram." if nv > 1 else " Um não votou."
+    ori = None
+    for v in [vu]:
+        for o in v.get("lista_por_partido", []):
+            if o["partido"] == sig:
+                ori = o.get("orientacao")
+    corpo = [f"<p>{esc(lead)}</p>", "<h2>O que aconteceu</h2>"]
+    if ori:
+        base = ori.split(" (via ")[0]
+        trad = {"Sim": "a favor", "Não": "contra"}
+        via = (", seguindo a federação " + "-".join(partido(x) for x in ori.split("(via ")[1].rstrip(")").replace("Fdr ", "").split("-"))) if "(via " in ori else ""
+        if base in trad:
+            seguiu = sum(1 for r in membros if r["votos"][ult] == base)
+            corpo.append(f"<p><span class=\"topicText\">Partido orientou voto {trad[base]}{esc(via)}.</span> "
+                         + esc(f"{turno_txt.strip().capitalize() + ', ' if turno_txt else ''}{('todos os ' + num(len(membros)) + ' ' + casa_pl) if seguiu == len(membros) else num(seguiu) + ' de ' + num(len(membros)) + ' ' + casa_pl} seguiram a orientação."
+                               if len(membros) > 1 else "") + "</p>")
+        else:
+            corpo.append(f"<p><span class=\"topicText\">Partido {esc('liberou o voto' if base == 'Liberado' else 'orientou ' + base.lower())}{esc(via)}.</span></p>")
+    gtop, gtxt = frase_governo(vu)
+    if gtxt:
+        corpo.append(f"<p>{esc(gtxt)}</p>")
+    g = listas_por_voto(membros, nomes_turno)
+    corpo.append(bloco_listas(g, primeira_frase=False))
+    sem = sorted((r for r in membros if all(x not in VOTOU for x in r["votos"])), key=lambda r: listas.sem_acento(r["nome"]))
+    if sem:
+        corpo.append("<p>Não votaram:</p>\n<ul>\n" + "\n".join(item(r, "") for r in sem) + "\n</ul>")
+    corpo += [paragrafo(ctx["paragrafos"][i]) for i in ctx.get("paragrafos_partido", [])]
+    if aprovado and nomes_turno[-1] != "primeiro turno" and ctx.get("fechamento"):
+        corpo.append(paragrafo(ctx["fechamento"]))
+    return titulo, "\n".join(corpo)
+
+
+def gerar(ctx, data, votacoes=None):
+    camara = ctx["casa"] == "camara"
+    if votacoes is None:
+        votacoes = listas.camara(data) if camara else listas.senado(data)
+    da_materia = [v for v in votacoes if str(v["pauta"]["id_proposicao"]) == str(ctx["id_proposicao"])]
+    da_materia.sort(key=lambda v: v["pauta"].get("encerrada_em") or "")
+    meritos = [v for v in da_materia if tipo_votacao(v) == "merito" and not v.get("secreta")]
+    notas = {"votacoes_da_materia": [{"id": v["pauta"]["id_votacao"], "tipo": tipo_votacao(v),
+                                      "o_que_foi_votado": v["pauta"]["o_que_foi_votado"],
+                                      "resultado": v["pauta"]["resultado"], "validacao_ok": v["validacao"].get("ok")}
+                                     for v in da_materia]}
+    if not meritos:
+        notas["aviso"] = "nenhuma votação de mérito nominal ainda"
+        return None, notas
+    notas["alertas"] = [f"{v['pauta']['id_votacao']}: validação não fechou, revisar antes de publicar"
+                        for v in meritos if not v["validacao"].get("ok")]
+    notas["destaques_nao_cobertos"] = [n for n in notas["votacoes_da_materia"] if n["tipo"] in ("destaque", "outro")]
+    nomes_turno = [turno(v) for v in meritos]
+    if len(set(nomes_turno)) < len(nomes_turno):  # ex. duas votações "turno único": numera
+        nomes_turno = [f"votação {k + 1}" for k in range(len(meritos))]
+    h = historico(meritos)
+    textos = {"geral": texto_geral(ctx, meritos, h, nomes_turno, data)}
+    for sig, _ in Counter(r["partido"] for r in h.values()).most_common():
+        textos[f"partido_{sig}"] = texto_partido(ctx, meritos, h, nomes_turno, data, sig)
+    return textos, notas
+
+
+def gravar(ctx, data, textos, notas):
+    pasta = OUT / ctx["casa"] / data / str(ctx["id_proposicao"])
+    pasta.mkdir(parents=True, exist_ok=True)
+    for k, (t, corpo) in (textos or {}).items():
+        (pasta / f"{k}.html").write_text(f"<h1>{esc(t)}</h1>\n{corpo}\n", encoding="utf-8")
+    (pasta / "notas.json").write_text(json.dumps(notas, ensure_ascii=False, indent=1), encoding="utf-8")
+    return pasta
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--contexto", required=True)
+    ap.add_argument("--data", required=True)
+    a = ap.parse_args()
+    ctx = json.load(open(a.contexto, encoding="utf-8"))
+    textos, notas = gerar(ctx, a.data)
+    pasta = gravar(ctx, a.data, textos, notas)
+    print(pasta, len(textos or {}), "textos", notas.get("aviso", ""), notas.get("alertas", ""))
+
+
+if __name__ == "__main__":
+    main()

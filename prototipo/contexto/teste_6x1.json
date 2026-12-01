@@ -1,0 +1,16 @@
+{
+ "casa": "camara",
+ "id_proposicao": 2233802,
+ "materia": "PEC 221/2019",
+ "apelido": "fim da escala 6x1",
+ "artigo": "o",
+ "apresentacao_lead": "a PEC (Proposta de Emenda à Constituição) que acaba com a jornada de trabalho 6x1",
+ "proximo_passo_lead": "O texto segue agora para análise do Senado.",
+ "paragrafos": [],
+ "paragrafos_partido": [],
+ "fechamento": {
+  "topico": "PEC ainda depende da aprovação do Senado.",
+  "texto": "Com o aval dos deputados, o texto segue para a análise dos senadores."
+ },
+ "titulo_partido": "Como {art} {partido} votou no fim da escala 6x1? Veja nome por nome"
+}
