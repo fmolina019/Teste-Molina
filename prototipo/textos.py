@@ -168,17 +168,18 @@ def grupo_e_nota(r, nomes_turno):
     return g, "; ".join(notas)
 
 
-def item(r, nota):
-    s = f"{esc(r['nome'])} ({esc(partido(r['partido']))}-{esc(r['uf'])})"
-    return f"<li>{s}{' - ' + esc(nota) if nota else ''}</li>"
+def item(r, nota, com_partido=True):
+    s = (f"{esc(r['nome'])} ({esc(partido(r['partido']))}-{esc(r['uf'])})" if com_partido
+         else f"{esc(r['nome'])} ({esc(r['uf'])})")
+    return f"\t<li>{s}{' - ' + esc(nota) if nota else ''}</li>"
 
 
-def listas_por_voto(rs, nomes_turno):
+def listas_por_voto(rs, nomes_turno, com_partido=True):
     g = {}
     for r in sorted(rs, key=lambda r: listas.sem_acento(r["nome"]).lower()):
         voto, nota = grupo_e_nota(r, nomes_turno)
         if voto:
-            g.setdefault(voto, []).append(item(r, nota))
+            g.setdefault(voto, []).append(item(r, nota, com_partido))
     return g
 
 
@@ -188,17 +189,21 @@ def ordem_grupos(g):
     return principais + [k for k in ("Abstenção", "Obstrução") if k in g]
 
 
-TITULO_LISTA = {"Sim": "votaram a favor", "Não": "votaram contra", "Abstenção": "abstiveram-se",
-                "Obstrução": "registraram obstrução"}
+# cabeçalhos das listas, no formato da redação: <p><span class="topicText"><strong>X</strong>:</span></p>
+TITULO_LISTA = {"Sim": "Votaram a favor", "Não": "Votaram contra", "Abstenção": "Abstenções",
+                "Obstrução": "Obstruções", "Não votou": "Não votaram"}
 
 
-def bloco_listas(g, primeira_frase=True):
-    out = []
-    for i, k in enumerate(ordem_grupos(g)):
-        cab = (f"Veja a lista de todos os que {TITULO_LISTA[k]}:" if i == 0 and primeira_frase
-               else TITULO_LISTA[k][0].upper() + TITULO_LISTA[k][1:] + ":")
-        out.append(f"<p>{cab}</p>\n<ul>\n" + "\n".join(g[k]) + "\n</ul>")
-    return "\n".join(out)
+def cabecalho(t):
+    return f'<p><span class="topicText"><strong>{esc(t)}</strong>:</span></p>'
+
+
+def ul(itens):
+    return "<ul>\n" + "\n".join(itens) + "\n</ul>"
+
+
+def bloco_listas(g):
+    return "\n\n".join(cabecalho(TITULO_LISTA[k]) + "\n\n" + ul(g[k]) for k in ordem_grupos(g))
 
 
 def frase_placar(meritos, nomes_turno):
@@ -287,21 +292,23 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
         top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'} em {num(len(meritos))} turnos."
     else:
         top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'}{em_turno or (' em turno único' if nomes_turno[0] == 'turno único' else '')}."
-    corpo = [f"<p>{esc(lead)}</p>", "<h2>O que aconteceu</h2>",
+    corpo = [f"<p>{esc(lead)}</p>", "<h2>Como foi a votação</h2>",
              f"<p><span class=\"topicText\">{esc(top)}</span> {esc(frase_placar(meritos, nomes_turno))}</p>"]
     gtop, gtxt = frase_governo(vu)
     if gtxt:
         corpo.append(f"<p>{gtop}{esc(gtxt)}</p>")
     m = frase_minoria(h, meritos, nomes_turno, casa_pl)
-    corpo.append(bloco_listas(listas_por_voto(h.values(), nomes_turno)).replace(
-        "<p>Veja", f"<p>{esc(m)} Veja", 1) if m else bloco_listas(listas_por_voto(h.values(), nomes_turno)))
+    if m:
+        corpo.append(f"<p>{esc(m)}</p>")
+    corpo.append(bloco_listas(listas_por_voto(h.values(), nomes_turno)))
     corpo += [paragrafo(p) for p in ctx["paragrafos"]]
     if aprovado and not falta_2o and ctx.get("fechamento"):
         corpo.append(paragrafo(ctx["fechamento"]))
-    return titulo, "\n".join(corpo)
+    return titulo, "\n\n".join(corpo)
 
 
-def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
+def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
+    """Trecho de um partido no texto único por partido: resumo, orientação e nomes com UF."""
     camara = ctx["casa"] == "camara"
     membros = [r for r in h.values() if r["partido"] == sig]
     nome = partido(sig)
@@ -334,7 +341,7 @@ def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
         if cont["Não"]:
             partes.append(f"{num(cont['Não'])} {'contra' if cont['Sim'] else plural(cont['Não'], 'votou contra', 'votaram contra')}")
         if cont["Abstenção"]:
-            partes.append(f"{num(cont['Abstenção'], fem=True)} {plural(cont['Abstenção'], 'se absteve', 'se abstiveram')}")
+            partes.append(f"{num(cont['Abstenção'])} {plural(cont['Abstenção'], 'se absteve', 'se abstiveram')}")
         if cont["Obstrução"]:
             partes.append(f"{num(cont['Obstrução'])} {plural(cont['Obstrução'], 'registrou', 'registraram')} obstrução")
         resumo = (", ".join(partes[:-1]) + " e " + partes[-1]) if len(partes) > 1 else (partes[0] if partes else "nenhum votou")
@@ -346,13 +353,12 @@ def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
             lead = f"Dos {num(len(membros))} {casa_pl} {'da' if a == 'a' else 'do'} {nome}, {resumo}{fim}"
         if nv:
             lead += f" Outros {num(nv)} não votaram." if nv > 1 else " Um não votou."
-    lead += frase_placar_casa
     ori = None
     for v in [vu]:
         for o in v.get("lista_por_partido", []):
             if o["partido"] == sig:
                 ori = o.get("orientacao")
-    corpo = [f"<p>{esc(lead)}</p>", "<h2>O que aconteceu</h2>"]
+    corpo = [f"<h2>{esc(nome)}</h2>", f"<p>{esc(lead)}</p>"]
     if ori:
         base = ori.split(" (via ")[0]
         trad = {"Sim": "a favor", "Não": "contra"}
@@ -366,18 +372,38 @@ def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
                                if len(membros) > 1 else "") + "</p>")
         else:
             corpo.append(f"<p><span class=\"topicText\">Partido {esc('liberou o voto' if base == 'Liberado' else 'orientou ' + base.lower())}{esc(via)}.</span></p>")
-    gtop, gtxt = frase_governo(vu)
-    if gtxt:
-        corpo.append(f"<p>{esc(gtxt)}</p>")
-    g = listas_por_voto(membros, nomes_turno)
-    corpo.append(bloco_listas(g, primeira_frase=False))
+    g = listas_por_voto(membros, nomes_turno, com_partido=False)
+    corpo.append(bloco_listas(g))
     sem = sorted((r for r in membros if all(x not in VOTOU for x in r["votos"])), key=lambda r: listas.sem_acento(r["nome"]))
     if sem:
-        corpo.append("<p>Não votaram:</p>\n<ul>\n" + "\n".join(item(r, "") for r in sem) + "\n</ul>")
+        corpo.append(cabecalho(TITULO_LISTA["Não votou"]) + "\n\n" + ul([item(r, "", False) for r in sem]))
+    return "\n\n".join(corpo), frase_placar_casa
+
+
+
+def texto_partidos(ctx, meritos, h, nomes_turno, data):
+    """Texto único por partido: todos os partidos, do maior para o menor, cada um com seus nomes."""
+    camara = ctx["casa"] == "camara"
+    vu = meritos[-1]
+    aprovado = "Aprovad" in str(vu["pauta"]["resultado"])[:40]
+    titulo = ctx.get("titulo_partidos", "Como votou cada partido no {apelido}? Veja nome por nome").format(apelido=ctx["apelido"])
+    siglas = [s for s, _ in Counter(r["partido"] for r in h.values()).most_common()]
+    secoes, placar_casa = [], ""
+    for sig in siglas:
+        sec, placar_casa = secao_partido(ctx, meritos, h, nomes_turno, data, sig)
+        secoes.append(sec)
+    casa_pl = "deputados" if camara else "senadores"
+    lead = (placar_casa.strip() + f" Veja como votaram os {casa_pl} de cada um dos {num(len(siglas))} partidos, "
+            "do maior para o menor.")
+    corpo = [f"<p>{esc(lead)}</p>"]
+    gtop, gtxt = frase_governo(vu)
+    if gtxt:
+        corpo.append(f"<p>{gtop}{esc(gtxt)}</p>")
+    corpo += secoes
     corpo += [paragrafo(ctx["paragrafos"][i]) for i in ctx.get("paragrafos_partido", [])]
     if aprovado and nomes_turno[-1] != "primeiro turno" and ctx.get("fechamento"):
         corpo.append(paragrafo(ctx["fechamento"]))
-    return titulo, "\n".join(corpo)
+    return titulo, "\n\n".join(corpo)
 
 
 def gerar(ctx, data, votacoes=None):
@@ -402,8 +428,7 @@ def gerar(ctx, data, votacoes=None):
         nomes_turno = [f"votação {k + 1}" for k in range(len(meritos))]
     h = historico(meritos)
     textos = {"geral": texto_geral(ctx, meritos, h, nomes_turno, data)}
-    for sig, _ in Counter(r["partido"] for r in h.values()).most_common():
-        textos[f"partido_{sig}"] = texto_partido(ctx, meritos, h, nomes_turno, data, sig)
+    textos["partidos"] = texto_partidos(ctx, meritos, h, nomes_turno, data)
     return textos, notas
 
 

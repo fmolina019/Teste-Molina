@@ -33,7 +33,7 @@ def main():
         partes.append(f'<p class="vazio">Ainda não há votação nominal de mérito de {html.escape(ctx["materia"])} em {html.escape(a.data)}.</p>')
     else:
         g = tx.pop("geral")
-        partes.append('<h2>Texto geral</h2>' + bloco("geral", "Atualizado com todas as votações", *g, aberto=True))
+        partes.append('<h2>Texto principal</h2>' + bloco("geral", "Atualizado com todas as votações", *g, aberto=True))
         if a.versoes:
             mer = [v for v in vs if str(v["pauta"]["id_proposicao"]) == str(ctx["id_proposicao"]) and T.tipo_votacao(v) == "merito"]
             mer.sort(key=lambda v: v["pauta"]["encerrada_em"])
@@ -41,8 +41,7 @@ def main():
                 primeiro = [v for v in vs if v is mer[0] or T.tipo_votacao(v) != "merito"]
                 t1, _ = T.gerar(ctx, a.data, primeiro)
                 partes.append(bloco("v1", "Versão 1: publicada só com a primeira votação", *t1["geral"]))
-        partes.append(f'<h2>Um texto por partido <small>{len(tx)} partidos, da maior bancada para a menor</small></h2>')
-        partes += [bloco(k, T.partido(k.split("_", 1)[1]), *v) for k, v in tx.items()]
+        partes.append('<h2>Texto por partido</h2>' + bloco("partidos", "Todos os partidos, da maior bancada para a menor", *tx["partidos"]))
     vot = "".join(f'<tr><td>{html.escape(n["id"])}</td><td>{html.escape(n["tipo"])}</td><td>{html.escape(str(n["resultado"]))}</td>'
                   f'<td>{"sim" if n["validacao_ok"] else "<b>revisar</b>"}</td></tr>' for n in notas["votacoes_da_materia"])
     alert = "".join(f"<li>{html.escape(x)}</li>" for x in notas.get("alertas", []))
