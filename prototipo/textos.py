@@ -188,7 +188,7 @@ def ordem_grupos(g):
     return principais + [k for k in ("Abstenção", "Obstrução") if k in g]
 
 
-TITULO_LISTA = {"Sim": "votaram a favor", "Não": "votaram contra", "Abstenção": "se abstiveram",
+TITULO_LISTA = {"Sim": "votaram a favor", "Não": "votaram contra", "Abstenção": "abstiveram-se",
                 "Obstrução": "registraram obstrução"}
 
 
@@ -318,8 +318,10 @@ def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
     pt = placar(vu)
     turno_txt = f" no {nomes_turno[ult]}" if len(meritos) > 1 else ""
     obj = ctx.get("nome_curto", ctx["apelido"])
-    fim = (f"{turno_txt} da votação {ctx.get('prep_curto', 'do')} {obj}, que {casa} "
-           f"{'aprovou' if aprovado else 'rejeitou'} {quando(data)} por {pt['Sim']} votos a {pt['Não']}.")
+    art_obj = ctx.get("artigo", "o")
+    fim = f"{turno_txt}."
+    frase_placar_casa = (f" {casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)} "
+                         f"{art_obj} {obj} por {pt['Sim']} votos a {pt['Não']}.")
     if len(membros) == 1:
         r = membros[0]
         x = r["votos"][ult]
@@ -344,6 +346,7 @@ def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
             lead = f"Dos {num(len(membros))} {casa_pl} {'da' if a == 'a' else 'do'} {nome}, {resumo}{fim}"
         if nv:
             lead += f" Outros {num(nv)} não votaram." if nv > 1 else " Um não votou."
+    lead += frase_placar_casa
     ori = None
     for v in [vu]:
         for o in v.get("lista_por_partido", []):
@@ -357,7 +360,9 @@ def texto_partido(ctx, meritos, h, nomes_turno, data, sig):
         if base in trad:
             seguiu = sum(1 for r in membros if r["votos"][ult] == base)
             corpo.append(f"<p><span class=\"topicText\">Partido orientou voto {trad[base]}{esc(via)}.</span> "
-                         + esc(f"{turno_txt.strip().capitalize() + ', ' if turno_txt else ''}{('todos os ' + num(len(membros)) + ' ' + casa_pl) if seguiu == len(membros) else num(seguiu) + ' de ' + num(len(membros)) + ' ' + casa_pl} seguiram a orientação."
+                         + esc(("Todos os " + num(len(membros)) + " " + casa_pl + " seguiram a orientação" if seguiu == len(membros)
+                                     else "A orientação foi seguida por " + num(seguiu) + " dos " + num(len(membros)) + " " + casa_pl)
+                               + (turno_txt + "." if turno_txt else ".")
                                if len(membros) > 1 else "") + "</p>")
         else:
             corpo.append(f"<p><span class=\"topicText\">Partido {esc('liberou o voto' if base == 'Liberado' else 'orientou ' + base.lower())}{esc(via)}.</span></p>")
