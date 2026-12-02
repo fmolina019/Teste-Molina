@@ -190,8 +190,10 @@ def main():
         # Senado
         try:
             for v in senado(ini, fim):
+                if not v.get("votos"):  # votação já listada, mas nomes ainda não publicados: espera o próximo ciclo
+                    continue
                 votos = {f"{x['codigoParlamentar']}|{x['nomeParlamentar']}": x.get("siglaVotoParlamentar")
-                         for x in v.get("votos", [])}
+                         for x in v["votos"]}
                 registrar("Senado", str(v["codigoSessaoVotacao"]), v.get("identificacao") or "", votos,
                           {"data": v.get("dataSessao"), "descricao": v.get("descricaoVotacao")}, inicial)
         except Exception as e:
