@@ -379,18 +379,20 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
     v0, vu = meritos[0], meritos[-1]
     aprovado = str(vu["pauta"]["resultado"]).startswith("Aprovad") or "Aprovad" in str(vu["pauta"]["resultado"])[:40]
     quem, casa_pl, casa = ("Deputados", "deputados", "a Câmara dos Deputados") if camara else ("Senadores", "senadores", "o Senado")
-    titulo = f"{quem} {'aprovam' if aprovado else 'rejeitam'} {ctx['apelido']}; veja como cada um votou"
+    tb = ctx.get("texto_base", True)
+    titulo = f"{quem} {'aprovam' if aprovado else 'rejeitam'} {'texto-base d' + ctx.get('artigo', 'o') + ' ' if tb else ''}{ctx['apelido']}; veja como cada um votou"
     com = "Com ampla maioria, " if all(ampla(v, camara) for v in meritos) and aprovado else ""
     falta_2o = aprovado and nomes_turno[-1] == "primeiro turno"
     em_turno = " em primeiro turno" if falta_2o else ""
     seguinte = ("A proposta ainda precisa ser votada em segundo turno antes de seguir adiante." if falta_2o
+                else (ctx.get("proximo_passo_texto_base") or ctx["proximo_passo_lead"]) if aprovado and tb
                 else ctx["proximo_passo_lead"] if aprovado else "")
     lead = (f"{com}{casa if com else casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)}{em_turno} "
-            f"{ctx['apresentacao_lead']}. {seguinte}").strip()
+            f"{'o texto-base d' + ctx['apresentacao_lead'] if tb and ctx['apresentacao_lead'][:2] in ('o ', 'a ') else ctx['apresentacao_lead']}. {seguinte}").strip()
     if len(meritos) > 1:
         top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'} em {num(len(meritos))} turnos."
     else:
-        top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'}{em_turno or (' em turno único' if nomes_turno[0] == 'turno único' else '')}."
+        top = f"{'Texto-base' if tb else 'Proposta'} foi {'aprovad' + ('o' if tb else 'a') if aprovado else 'rejeitad' + ('o' if tb else 'a')}{em_turno or (' em turno único' if nomes_turno[0] == 'turno único' and not tb else '')}."
     corpo = [f"<p>{esc(lead)}</p>", "<h2>Como foi a votação</h2>",
              topico(top, frase_placar(meritos, nomes_turno))]
     pg = paragrafo_governo(vu)
@@ -430,7 +432,7 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
     art_obj = ctx.get("artigo", "o")
     fim = f"{turno_txt}."
     frase_placar_casa = (f" {casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)} "
-                         f"{art_obj} {obj} por {pt['Sim']} votos a {pt['Não']}.")
+                         f"{('o texto-base d' + art_obj) if ctx.get('texto_base', True) else art_obj} {obj} por {pt['Sim']} votos a {pt['Não']}.")
     if len(membros) == 1:
         r = membros[0]
         x = r["votos"][ult]
@@ -487,7 +489,9 @@ def texto_partidos(ctx, meritos, h, nomes_turno, data):
     camara = ctx["casa"] == "camara"
     vu = meritos[-1]
     aprovado = "Aprovad" in str(vu["pauta"]["resultado"])[:40]
-    titulo = ctx.get("titulo_partidos", "Como votou cada partido no {apelido}? Veja nome por nome").format(apelido=ctx["apelido"])
+    padrao = ("Como votou cada partido no texto-base d{artigo} {apelido}? Veja nome por nome" if ctx.get("texto_base", True)
+              else "Como votou cada partido n{artigo} {apelido}? Veja nome por nome")
+    titulo = ctx.get("titulo_partidos", padrao).format(apelido=ctx["apelido"], artigo=ctx.get("artigo", "o"))
     siglas = [s for s, _ in Counter(r["partido"] for r in h.values()).most_common()]
     secoes, placar_casa = [], ""
     for sig in siglas:
