@@ -63,8 +63,9 @@
   "topico": "Projeto ainda depende do Senado.",
   "texto": "Se os senadores mudarem o texto, ele volta para a Câmara. Se aprovarem sem mudanças, segue para sanção do presidente Lula."
  },
- "titulo_partido": "Como {art} {partido} votou no texto-base da lei das big techs? Veja nome por nome",
+ "titulo_partido": "Como {art} {partido} votou na lei das big techs? Veja nome por nome",
  "nome_curto": "projeto das big techs",
  "texto_base": true,
- "proximo_passo_texto_base": "Depois da análise dos destaques, que podem mudar pontos do texto, o projeto segue para o Senado."
+ "proximo_passo_texto_base": "Após análise de destaques pelos deputados, texto aprovado vai seguir para análise do Senado.",
+ "incluir_destaques": false
 }

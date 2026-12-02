@@ -380,7 +380,7 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
     aprovado = str(vu["pauta"]["resultado"]).startswith("Aprovad") or "Aprovad" in str(vu["pauta"]["resultado"])[:40]
     quem, casa_pl, casa = ("Deputados", "deputados", "a Câmara dos Deputados") if camara else ("Senadores", "senadores", "o Senado")
     tb = ctx.get("texto_base", True)
-    titulo = f"{quem} {'aprovam' if aprovado else 'rejeitam'} {'texto-base d' + ctx.get('artigo', 'o') + ' ' if tb else ''}{ctx['apelido']}; veja como cada um votou"
+    titulo = f"{quem} {'aprovam' if aprovado else 'rejeitam'} {ctx['apelido']}; veja como cada um votou"
     com = "Com ampla maioria, " if all(ampla(v, camara) for v in meritos) and aprovado else ""
     falta_2o = aprovado and nomes_turno[-1] == "primeiro turno"
     em_turno = " em primeiro turno" if falta_2o else ""
@@ -489,8 +489,7 @@ def texto_partidos(ctx, meritos, h, nomes_turno, data):
     camara = ctx["casa"] == "camara"
     vu = meritos[-1]
     aprovado = "Aprovad" in str(vu["pauta"]["resultado"])[:40]
-    padrao = ("Como votou cada partido no texto-base d{artigo} {apelido}? Veja nome por nome" if ctx.get("texto_base", True)
-              else "Como votou cada partido n{artigo} {apelido}? Veja nome por nome")
+    padrao = "Como votou cada partido n{artigo} {apelido}? Veja nome por nome"
     titulo = ctx.get("titulo_partidos", padrao).format(apelido=ctx["apelido"], artigo=ctx.get("artigo", "o"))
     siglas = [s for s, _ in Counter(r["partido"] for r in h.values()).most_common()]
     secoes, placar_casa = [], ""
@@ -534,6 +533,8 @@ def gerar(ctx, data, votacoes=None, destaques=None):
     nomes_turno = [turno(v) for v in meritos]
     if len(set(nomes_turno)) < len(nomes_turno):  # ex. duas votações "turno único": numera
         nomes_turno = [f"votação {k + 1}" for k in range(len(meritos))]
+    if not ctx.get("incluir_destaques", False):  # foco na votação principal: texto sai sem esperar destaques
+        destaques = []
     if destaques is None:
         try:
             destaques = destaques_camara(ctx["id_proposicao"], data) if camara else []
