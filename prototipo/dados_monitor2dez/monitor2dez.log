@@ -48,3 +48,9 @@ erro senado: 'NoneType' object is not iterable
 erro senado: 'NoneType' object is not iterable
 erro senado: 'NoneType' object is not iterable
 SESSAO camara=em andamento senado=em andamento
+erro senado: 'NoneType' object is not iterable
+SESSAO camara=em andamento senado=em andamento
+NOVA Senado:7121 PEC 1/2025 atraso=s votos=81
+NOVA Senado:7122 PEC 1/2025 atraso=s votos=81
+NOVA Câmara:2636164-37  atraso=302s votos=411
+SESSAO camara=em andamento senado=em andamento
