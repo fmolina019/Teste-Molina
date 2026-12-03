@@ -62,3 +62,6 @@ MUDOU Senado:7121 tipo=errata
 MUDOU Senado:7122 tipo=errata
 NOVA Câmara:2341099-79  atraso=207s votos=418
 SESSAO camara=em andamento senado=em andamento
+SESSAO camara=em andamento senado=em andamento
+SESSAO camara=encerrada senado=em andamento
+SESSAO camara=encerrada senado=em andamento
