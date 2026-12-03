@@ -70,7 +70,9 @@ def camara_nominais(data_ini: str, data_fim_incl: str) -> list[dict]:
         if not any(l["rel"] == "next" for l in d.get("links", [])):
             break
         pagina += 1
-    return [v for v in out if (v.get("data") or "") >= data_ini and c.PADRAO_NOMINAL.search(v.get("descricao") or "")]
+    # Sem filtro de placar na descrição: em 3/12 o texto-base do PL 4675/2025 saiu com os nomes antes do
+    # "Sim: N". Votação simbólica volta sem votos e não é registrada (só custa uma consulta por ciclo).
+    return [v for v in out if (v.get("data") or "") >= data_ini]
 
 
 _N_CICLO = int(time.time() // 30)
