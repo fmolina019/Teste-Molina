@@ -72,3 +72,6 @@ SESSAO camara=encerrada senado=em andamento
 SESSAO camara=encerrada senado=encerrada
 NOVA Senado:7123 PL 6461/2019 atraso=s votos=81
 SESSAO camara=encerrada senado=erro
+SESSAO camara=encerrada senado=encerrada
+SESSAO camara=prevista senado=prevista
+SESSAO camara=prevista senado=prevista

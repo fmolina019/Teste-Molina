@@ -28,3 +28,6 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-03T01:14:53+00:00,encerrada,em andamento,85597 2026-12-02T14:59 Encerrada,594184 14:00 Em andamento
 2026-12-03T01:19:33+00:00,encerrada,encerrada,85597 2026-12-02T14:59 Encerrada,594184 14:00 Encerrada
 2026-12-03T02:02:17+00:00,encerrada,erro,85597 2026-12-02T14:59 Encerrada,falhou: https://legis.senado.leg.br/dadosabertos/plenario/agenda/dia/20261202?_t=1796263299415814776
+2026-12-03T02:03:20+00:00,encerrada,encerrada,85597 2026-12-02T14:59 Encerrada,594184 14:00 Encerrada
+2026-12-03T03:00:03+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
+2026-12-03T03:03:27+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
