@@ -9,7 +9,8 @@ ts=[dt.datetime.fromisoformat(x['inicio_utc']) for x in r]
 b=[(a.strftime('%H:%M'),round((b-a).total_seconds()/60)) for a,b in zip(ts,ts[1:]) if (b-a).total_seconds()>120]
 print('ciclos',len(r),'ultimo',r[-1]['inicio_utc'],'erros',sum(int(x['erros']) for x in r),'buracos',b)
 for a in csv.DictReader(open(D+'aparicoes.csv')): print('NOVA',a['casa'],a['id'],a['materia'],a['registro_oficial_brt'],a['atraso_s'],a['n_votos'],a['descricao'][:90])
-print('mudancas',len(list(csv.DictReader(open(D+'mudancas.csv')))))
+M=list(csv.DictReader(open(D+'mudancas.csv'))); PL={'Sim','Não','Abstenção','Obstrução','Artigo 17'}
+print('mudancas',len(M),'| no placar',sum(1 for m in M if m['antes'] in PL or m['depois'] in PL))
 print('sessao',list(csv.DictReader(open(D+'sessoes.csv')))[-1])
 PY
 cd .. && git add prototipo/dados_$P prototipo/textos_votacao.html && git commit -qm "Monitor $P: checagem $2
