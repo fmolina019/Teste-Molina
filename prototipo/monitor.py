@@ -52,17 +52,28 @@ class Log:
 
 def camara_nominais(data_ini: str, data_fim_incl: str) -> list[dict]:
     """Votações do Plenário com placar na descrição, entre duas datas (inclusive)."""
+    # A API da Câmara guarda em cache cada URL por horas (visto em 3/12: a listagem ficou parada desde antes das 16h20)
+    # e recusa parâmetros desconhecidos. Para cada ciclo pedir uma URL nova, varia itens, ordem e dataInicio
+    # (recuando até 6 dias e filtrando depois); são 700 combinações, cerca de 6 h a 30 s por ciclo.
+    global _N_CICLO
+    _N_CICLO += 1
+    n = _N_CICLO
     fim = (dt.date.fromisoformat(data_fim_incl) + dt.timedelta(days=1)).isoformat()
+    ini = (dt.date.fromisoformat(data_ini) - dt.timedelta(days=(n // 100) % 7)).isoformat()
     out, pagina = [], 1
     while True:
-        q = c.urllib.parse.urlencode({"idOrgao": c.ID_PLENARIO_CAMARA, "dataInicio": data_ini, "dataFim": fim,
-                                      "itens": 100, "pagina": pagina})
+        q = c.urllib.parse.urlencode({"idOrgao": c.ID_PLENARIO_CAMARA, "dataInicio": ini, "dataFim": fim,
+                                      "itens": 51 + n % 50, "pagina": pagina,
+                                      "ordem": "ASC" if (n // 50) % 2 else "DESC", "ordenarPor": "dataHoraRegistro"})
         d = c.get_json(f"{c.CAMARA}/votacoes?{q}", "camara", "listagem")
         out += d.get("dados", [])
         if not any(l["rel"] == "next" for l in d.get("links", [])):
             break
         pagina += 1
-    return [v for v in out if c.PADRAO_NOMINAL.search(v.get("descricao") or "")]
+    return [v for v in out if (v.get("data") or "") >= data_ini and c.PADRAO_NOMINAL.search(v.get("descricao") or "")]
+
+
+_N_CICLO = int(time.time() // 30)
 
 
 def camara_votos(ids: list[str], paralelo=8) -> dict[str, dict]:
