@@ -87,3 +87,14 @@ SESSAO camara=prevista senado=prevista
 fim do monitor
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
+SESSAO camara=prevista senado=erro
+SESSAO camara=prevista senado=prevista
+SESSAO camara=prevista senado=erro
+erro senado: falhou: https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2026-12-03&dataFim=2026-12-03&_t=1796300876533744169 (<urlopen error [Errno 104] Connection reset by peer>)
+SESSAO camara=prevista senado=prevista
+SESSAO camara=prevista senado=erro
+SESSAO camara=prevista senado=prevista
+MUDOU Senado:7121 tipo=errata
+MUDOU Senado:7122 tipo=errata
+MUDOU Senado:7123 tipo=errata
+SESSAO camara=prevista senado=prevista

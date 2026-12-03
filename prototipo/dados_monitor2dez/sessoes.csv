@@ -41,3 +41,10 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-03T11:03:01+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
 2026-12-03T11:59:58+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
 2026-12-03T12:03:30+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
+2026-12-03T12:21:55+00:00,prevista,erro,85631 2026-12-03T11:00 Convocada,falhou: https://legis.senado.leg.br/dadosabertos/plenario/agenda/dia/20261203?_t=1796300478335250465
+2026-12-03T12:21:59+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
+2026-12-03T12:27:55+00:00,prevista,erro,85631 2026-12-03T11:00 Convocada,falhou: https://legis.senado.leg.br/dadosabertos/plenario/agenda/dia/20261203?_t=1796300838707810745
+2026-12-03T12:28:47+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
+2026-12-03T12:29:26+00:00,prevista,erro,85631 2026-12-03T11:00 Convocada,falhou: https://legis.senado.leg.br/dadosabertos/plenario/agenda/dia/20261203?_t=1796300929919561183
+2026-12-03T12:29:30+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
+2026-12-03T13:03:11+00:00,prevista,prevista,85631 2026-12-03T11:00 Convocada,602932 11:00 Agendada
