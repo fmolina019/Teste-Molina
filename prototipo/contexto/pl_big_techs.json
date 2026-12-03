@@ -1,71 +1,67 @@
 {
- "casa": "camara",
- "id_proposicao": 2562481,
- "materia": "PL 4675/2025",
- "apelido": "PL das big techs",
- "artigo": "o",
- "apresentacao_lead": "o PL (Projeto de Lei) das big techs, que cria regras de concorrência para as grandes empresas de tecnologia",
- "proximo_passo_lead": "O texto segue agora para análise do Senado.",
- "fonte_contexto": "Matéria do UOL 'Câmara deve votar PL das big techs; entenda o que está em jogo' (sem crédito, conteúdo próprio)",
- "paragrafos": [
-  {
-   "topico": "Projeto foi enviado pelo governo Lula em 2025.",
-   "texto": "A proposta quer estimular a concorrência entre as plataformas digitais e impedir que poucas empresas concentrem o poder econômico nesse mercado. Também proíbe práticas que travem a competição."
+  "casa": "camara",
+  "id_proposicao": 2562481,
+  "materia": "PL 4675/2025",
+  "apelido": "PL das big techs",
+  "artigo": "o",
+  "apresentacao_lead": "o PL (Projeto de Lei) das big techs, que cria regras de concorrência para as grandes empresas de tecnologia",
+  "proximo_passo_lead": "O texto segue agora para análise do Senado.",
+  "fonte_contexto": "Matéria do UOL 'Câmara deve votar PL das big techs; entenda o que está em jogo' (sem crédito, conteúdo próprio)",
+  "paragrafos": [
+    {
+      "topico": "Projeto foi enviado pelo governo Lula em 2025.",
+      "texto": "A proposta quer estimular a concorrência entre as plataformas digitais e impedir que poucas empresas concentrem o poder econômico nesse mercado. Também proíbe práticas que travem a competição."
+    },
+    {
+      "topico": "Mudanças atingem marketplaces, lojas de aplicativos e apps de serviço.",
+      "texto": "Podem ser afetadas plataformas de venda como Amazon e Mercado Livre, as lojas de aplicativos de Apple, Google, Meta e Microsoft e serviços de intermediação como iFood, Uber e Airbnb."
+    },
+    {
+      "topico": "Plataforma não poderá favorecer o próprio produto.",
+      "texto": "O texto exige condições iguais de acesso para todos os produtos. Uma empresa que vende celulares e também controla um buscador, por exemplo, não poderá pôr o próprio aparelho em destaque nos resultados e terá de dar a mesma chance às marcas concorrentes."
+    },
+    {
+      "topico": "Cade ganha uma área para vigiar os mercados digitais.",
+      "texto": "A fiscalização fica com o Cade (Conselho Administrativo de Defesa Econômica), ligado ao Ministério da Justiça. O órgão passa a ter uma superintendência que acompanha esse mercado de forma preventiva, com chefe indicado pelo presidente da República e aprovado pelo Senado."
+    },
+    {
+      "topico": "Regra vale para empresas com faturamento bilionário.",
+      "texto": "Entram na fiscalização as empresas com faturamento bruto anual acima de R$ 50 bilhões no mundo ou de R$ 5 bilhões no Brasil. Elas terão de divulgar os termos de uso e os critérios que usam para ordenar produtos e serviços nas buscas."
+    },
+    {
+      "topico": "Empresas terão de manter escritório no país.",
+      "texto": "A plataforma que não cumprir a exigência fica sujeita a multa diária de R$ 20 mil."
+    },
+    {
+      "topico": "Oposição vê risco de censura.",
+      "texto": "Deputados contrários afirmam que o projeto abre espaço para regular o conteúdo das redes. Nikolas Ferreira (PL-MG) diz que a proposta \"cria uma autoridade com poderes para interferir no funcionamento das plataformas digitais\". Para Gustavo Gayer (PL-GO), o texto dá \"ao governo o poder de decidir tudo sobre as redes sociais\"."
+    },
+    {
+      "topico": "Relator mudou o texto em busca de apoio.",
+      "texto": "Aliel Machado (PV-PR) conversou com vários partidos, principalmente o PL, e incluiu um trecho que impede o Cade de tratar da moderação de conteúdo. O órgão também não poderá impor obrigações que violem a liberdade de expressão."
+    },
+    {
+      "topico": "Big techs fazem pressão contra.",
+      "texto": "A Alai (Associação Latino-Americana de Internet), que reúne empresas como Google, Meta, X, Discord e Amazon, afirma que a proposta traz insegurança jurídica e pode encarecer a operação das plataformas."
+    },
+    {
+      "topico": "Mozilla, dona do Firefox, defende o projeto.",
+      "texto": "\"Os mercados digitais estão concentrados em 'guardiões' que controlam a descoberta, dificultando o alcance de usuários por desenvolvedores independentes\", afirmou a empresa em nota divulgada em agosto. O principal concorrente do Firefox é o Google Chrome."
+    }
+  ],
+  "paragrafos_partido": [
+    0,
+    3,
+    6,
+    7
+  ],
+  "fechamento": {
+    "topico": "Projeto ainda depende do Senado.",
+    "texto": "Se os senadores mudarem o texto, ele volta para a Câmara. Se aprovarem sem mudanças, segue para sanção do presidente Lula."
   },
-  {
-   "topico": "Mudanças atingem marketplaces, lojas de aplicativos e apps de serviço.",
-   "texto": "Podem ser afetadas plataformas de venda como Amazon e Mercado Livre, as lojas de aplicativos de Apple, Google, Meta e Microsoft e serviços de intermediação como iFood, Uber e Airbnb."
-  },
-  {
-   "topico": "Plataforma não poderá favorecer o próprio produto.",
-   "texto": "O texto exige condições iguais de acesso para todos os produtos. Uma empresa que vende celulares e também controla um buscador, por exemplo, não poderá pôr o próprio aparelho em destaque nos resultados e terá de dar a mesma chance às marcas concorrentes."
-  },
-  {
-   "topico": "Cade ganha uma área para vigiar os mercados digitais.",
-   "texto": "A fiscalização fica com o Cade (Conselho Administrativo de Defesa Econômica), ligado ao Ministério da Justiça. O órgão passa a ter uma superintendência que acompanha esse mercado de forma preventiva, com chefe indicado pelo presidente da República e aprovado pelo Senado."
-  },
-  {
-   "topico": "Regra vale para empresas com faturamento bilionário.",
-   "texto": "Entram na fiscalização as empresas com faturamento bruto anual acima de R$ 50 bilhões no mundo ou de R$ 5 bilhões no Brasil. Elas terão de divulgar os termos de uso e os critérios que usam para ordenar produtos e serviços nas buscas."
-  },
-  {
-   "topico": "Empresas terão de manter escritório no país.",
-   "texto": "A plataforma que não cumprir a exigência fica sujeita a multa diária de R$ 20 mil."
-  },
-  {
-   "topico": "Oposição vê risco de censura.",
-   "texto": "Deputados contrários afirmam que o projeto abre espaço para regular o conteúdo das redes. Nikolas Ferreira (PL-MG) diz que a proposta \"cria uma autoridade com poderes para interferir no funcionamento das plataformas digitais\". Para Gustavo Gayer (PL-GO), o texto dá \"ao governo o poder de decidir tudo sobre as redes sociais\"."
-  },
-  {
-   "topico": "Relator mudou o texto em busca de apoio.",
-   "texto": "Aliel Machado (PV-PR) conversou com vários partidos, principalmente o PL, e incluiu um trecho que impede o Cade de tratar da moderação de conteúdo. O órgão também não poderá impor obrigações que violem a liberdade de expressão."
-  },
-  {
-   "topico": "Votação foi adiada duas vezes.",
-   "texto": "O projeto tramitava em regime de urgência desde março, mas a falta de acordo adiou a análise duas vezes. A sessão prevista para terça (1º) foi suspensa por luto pela morte do ex-presidente do Senado Eunício Oliveira."
-  },
-  {
-   "topico": "Big techs fazem pressão contra.",
-   "texto": "A Alai (Associação Latino-Americana de Internet), que reúne empresas como Google, Meta, X, Discord e Amazon, afirma que a proposta traz insegurança jurídica e pode encarecer a operação das plataformas."
-  },
-  {
-   "topico": "Mozilla, dona do Firefox, defende o projeto.",
-   "texto": "\"Os mercados digitais estão concentrados em 'guardiões' que controlam a descoberta, dificultando o alcance de usuários por desenvolvedores independentes\", afirmou a empresa em nota divulgada em agosto. O principal concorrente do Firefox é o Google Chrome."
-  }
- ],
- "paragrafos_partido": [
-  0,
-  3,
-  6,
-  7
- ],
- "fechamento": {
-  "topico": "Projeto ainda depende do Senado.",
-  "texto": "Se os senadores mudarem o texto, ele volta para a Câmara. Se aprovarem sem mudanças, segue para sanção do presidente Lula."
- },
- "titulo_partido": "Como {art} {partido} votou na lei das big techs? Veja nome por nome",
- "nome_curto": "projeto das big techs",
- "texto_base": true,
- "proximo_passo_texto_base": "Após análise de destaques pelos deputados, texto aprovado vai seguir para análise do Senado.",
- "incluir_destaques": false
+  "titulo_partido": "Como {art} {partido} votou na lei das big techs? Veja nome por nome",
+  "nome_curto": "projeto das big techs",
+  "texto_base": true,
+  "proximo_passo_texto_base": "Após análise de destaques pelos deputados, texto aprovado vai seguir para análise do Senado.",
+  "incluir_destaques": false
 }
