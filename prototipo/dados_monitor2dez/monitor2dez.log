@@ -111,3 +111,9 @@ SESSAO camara=em andamento senado=prevista
 SESSAO camara=em andamento senado=prevista
 SESSAO camara=em andamento senado=prevista
 SESSAO camara=em andamento senado=prevista
+NOVA Câmara:2562481-42  atraso=214s votos=446
+SESSAO camara=em andamento senado=prevista
+MUDOU Senado:7121 tipo=errata
+MUDOU Senado:7122 tipo=errata
+MUDOU Senado:7123 tipo=errata
+SESSAO camara=em andamento senado=prevista
