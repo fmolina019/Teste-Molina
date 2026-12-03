@@ -82,3 +82,5 @@ SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
+erro senado: falhou: https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2026-12-03&dataFim=2026-12-03&_t=1796295023495484166 (HTTP Error 503: Backend fetch failed)
+SESSAO camara=prevista senado=prevista
