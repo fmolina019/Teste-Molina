@@ -120,7 +120,9 @@ def validar(nominal, total_casa, oficial: dict, secreta: bool) -> dict:
 # ------------------------------------------------------------------ Câmara
 def camara(data: str) -> list[dict]:
     cr = c.Cronometro()
-    vs = [v for v in c.camara_listar(data, cr) if c.PADRAO_NOMINAL.search(v.get("descricao") or "")]
+    # Nominal = tem placar na descrição OU já tem lista de votos. Em 3/12 a votação do texto-base do
+    # PL 4675/2025 saiu com os 474 nomes, mas a descrição ainda sem "Sim: N"; esperar o placar atrasaria o texto.
+    vs = c.camara_listar(data, cr)
     if not vs:
         return []
 
@@ -132,6 +134,9 @@ def camara(data: str) -> list[dict]:
 
     with ThreadPoolExecutor(8) as ex:
         dets = list(ex.map(detalhe, vs))
+    dets = [d for d, v in zip(dets, vs) if d[2] or c.PADRAO_NOMINAL.search(v.get("descricao") or "")]
+    if not dets:
+        return []
 
     # Relação de deputados em exercício. A API só informa o dia, não a hora, e numa troca de
     # mandato (titular reassume, suplente sai) os dois aparecem em dias diferentes. Regra:
@@ -180,6 +185,16 @@ def camara(data: str) -> list[dict]:
             d = todos[did]
             nominal.append({"id": did, "nome": d["nome"], "partido": d.get("siglaPartido"),
                             "uf": d.get("siglaUf"), "voto": NAO_VOTOU, "horario_voto": None})
+        # Quem votou mas não está na relação de exercício assumiu no dia (suplente) e a API ainda lista
+        # o titular. Se houver um único não votante da mesma UF e partido, é a vaga dele: sai da lista.
+        # Caso de 3/12: Nelinho Freitas (MDB-CE) votou no lugar de Eunício Oliveira (MDB-CE), morto em 1º/12.
+        for did in sorted(vistos - set(todos)):
+            d = next(x["deputado_"] for x in votos if x["deputado_"]["id"] == did)
+            cand = [n for n in nominal if n["voto"] == NAO_VOTOU and n["uf"] == d.get("siglaUf")
+                    and n["partido"] == d.get("siglaPartido")]
+            if len(cand) == 1:
+                nominal.remove(cand[0])
+                print(f"camara {i}: {d['nome']} votou fora da relação; sai {cand[0]['nome']}", file=sys.stderr)
         # pareia as trocas por UF: se alguém da troca votou, o outro da mesma UF não estava em exercício
         mudaram = set(e0) ^ set(e1)
         uf_votou = {todos[d].get("siglaUf") for d in mudaram & vistos}

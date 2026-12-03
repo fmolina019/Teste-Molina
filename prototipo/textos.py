@@ -235,6 +235,8 @@ def frase_minoria(h, meritos, nomes_turno, casa_pl):
         quanto = "Todos"
     elif frac > 0.5:
         quanto = "Mais da metade"
+    elif frac == 0.5:
+        quanto = "Metade"
     elif frac >= 0.45:
         quanto = "Quase metade"
     else:
