@@ -26,19 +26,31 @@
    }
   }
  },
- "fonte_contexto": "Matéria do UOL 'Projeto sobre PEPs pode enfraquecer combate ao crime, dizem bancos', enviada pela redação; autoria e relatoria da API do Senado",
+ "fonte_contexto": "Matéria do UOL 'Projeto sobre PEPs pode enfraquecer combate ao crime, dizem bancos' e coluna de Daniela Lima no UOL 'Projeto que blinda políticos de bloqueio de contas beneficia até traficante', enviadas pela redação; autoria e relatoria da API do Senado",
  "paragrafos": [
   {
    "topico": "Projeto veio da Câmara dos Deputados.",
-   "texto": "A proposta é da deputada Dani Cunha (PL-RJ) e chegou ao Senado em 2023. O relator no Senado é Cid Gomes (PSB-CE)."
+   "texto": "A proposta é da deputada Dani Cunha (PL-RJ), filha do ex-presidente da Câmara Eduardo Cunha, e chegou ao Senado em 2023. O relator no Senado é Cid Gomes (PSB-CE)."
   },
   {
    "topico": "Proposta pretende proteger PEPs de recusas abusivas no acesso a serviços financeiros.",
    "texto": "O texto obriga a abertura e a manutenção de contas para investigados ou réus em processos judiciais. A medida abrange pessoas respondendo a investigação preliminar, termo circunstanciado, inquérito ou qualquer outro procedimento investigatório de infração penal, civil ou administrativa."
   },
   {
+   "topico": "Vigilância sobre PEPs aumentou depois da Lava Jato.",
+   "texto": "Segundo a coluna de Daniela Lima, os bancos ampliaram desde a operação o monitoramento de pessoas politicamente expostas e de seus parentes. Um grupo de parlamentares argumenta que contas e empréstimos estão sendo vetados sem motivação factual."
+  },
+  {
    "topico": "Bancos podem cometer crime se encerrarem contas nessas condições.",
-   "texto": "Para entidades do setor financeiro, punir criminalmente as instituições nesses casos acaba por fomentar a lavagem de dinheiro e o crime organizado."
+   "texto": "Segundo a colunista do UOL Daniela Lima, o texto prevê até a prisão de dirigentes de instituições financeiras que impedirem a movimentação financeira de investigados e proíbe o bloqueio de contas de políticos investigados antes do trânsito em julgado, ainda que por corrupção e lavagem de dinheiro. Para entidades do setor financeiro, punir criminalmente as instituições nesses casos acaba por fomentar a lavagem de dinheiro e o crime organizado."
+  },
+  {
+   "topico": "Especialistas dizem que projeto beneficia qualquer investigado.",
+   "texto": "Delegados e integrantes de órgãos de inteligência ouvidos pela coluna afirmam que o texto não se limita a proteger autoridades e familiares e pode beneficiar até traficantes. \"Vale para qualquer investigado, seja pessoa politicamente exposta ou não\", disse uma fonte à colunista."
+  },
+  {
+   "topico": "Delegado vê \"consequências graves\".",
+   "texto": "Para um delegado ouvido pela coluna, se aprovado, o projeto \"teria consequências graves para o país, em especial perante o Gafi (Grupo de Ação Financeira Internacional)\". \"Essa iniciativa prejudica todo o sistema de prevenção à lavagem de dinheiro e o combate ao crime organizado\", afirmou."
   },
   {
    "topico": "Setor financeiro critica o projeto.",
@@ -54,7 +66,7 @@
   },
   {
    "topico": "Entidades veem risco para a economia.",
-   "texto": "Segundo as associações, o projeto contraria recomendações do Gafi (Grupo de Ação Financeira Internacional), o que compromete avaliações do Brasil e pode afetar o fluxo de capitais, a balança de pagamentos, o câmbio e o custo de vida."
+   "texto": "Segundo as associações, o projeto contraria recomendações do Gafi, o que compromete avaliações do Brasil e pode afetar o fluxo de capitais, a balança de pagamentos, o câmbio e o custo de vida."
   },
   {
    "topico": "Setor pede mais debate.",
@@ -64,7 +76,8 @@
  "paragrafos_partido": [
   0,
   1,
-  3
+  4,
+  6
  ],
  "fechamento": null,
  "titulo_partido": "Como {art} {partido} votou no projeto sobre PEPs? Veja nome por nome"
