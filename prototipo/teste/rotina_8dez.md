@@ -49,3 +49,8 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
 Parar monitor e vigias sem reiniciar, rodar a checagem final, commit e push, apagar as tarefas agendadas do teste,
 e acrescentar a seção do teste ao relatório https://claude.ai/artifact/1gvaxgBfZvAApb7XdMwQhR (mesmo molde da seção do
 PL 4675/2025: resultado e linha do tempo, monitor, falhas e correções, textos) e ajustar o Resumo.
+
+Depois do teste: corrigir a regra do suplente em `listas.py` (quem votou fora da relação de deputados tira da lista um
+não votante do mesmo partido e UF). Na PEC 5/2023 (28/5/2026), Murilo Galdino tirou Hugo Motta, que não vota por
+presidir a sessão. Excluir o presidente da Câmara da regra (ou exigir que o não votante esteja licenciado) e conferir de
+novo PL 4675/2025 e PEC 5/2023. Avisar no chat quando terminar.
