@@ -222,6 +222,22 @@ def frase_placar(meritos, nomes_turno):
     return "; ".join(f"{'No ' + turnos[0] if k == 0 else 'no ' + turnos[k]}, foram {s}" for k, s in enumerate(partes)) + "."
 
 
+def frase_quorum(ctx, camara):
+    if (ctx.get("materia") or "").split()[:1] == ["PEC"]:
+        return (f"Por ser uma mudança na Constituição, a proposta precisava do voto favorável de pelo menos "
+                f"{'308 dos 513 deputados' if camara else '49 dos 81 senadores'}.")
+    return ""
+
+
+def frase_1o_turno(v):
+    p = placar(v)
+    contra = "nenhum contra" if p["Não"] == 0 else f"{num(p['Não'])} contra"
+    s = f"No primeiro turno, foram {num(p['Sim'])} a favor e {contra}"
+    if p["Abstenção"]:
+        s += f", com {num(p['Abstenção'], fem=True)} {plural(p['Abstenção'], 'abstenção', 'abstenções')}"
+    return s + "."
+
+
 def frase_minoria(h, meritos, nomes_turno, casa_pl):
     """Partido que mais contribuiu para o lado menor e, havendo segundo turno, o que mudou nele."""
     p0 = placar(meritos[0])
@@ -387,18 +403,20 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
     titulo = f"{quem} {'aprovam' if aprovado else 'rejeitam'} {ctx['apelido']}; veja como cada um votou"
     com = "Com ampla maioria, " if all(ampla(v, camara) for v in meritos) and aprovado else ""
     falta_2o = aprovado and nomes_turno[-1] == "primeiro turno"
-    em_turno = " em primeiro turno" if falta_2o else ""
+    em_turno = (f" em {nomes_turno[0]}" if len(meritos) == 1 and nomes_turno[0] in ("primeiro turno", "segundo turno")
+                else "")
     seguinte = ("A proposta ainda precisa ser votada em segundo turno antes de seguir adiante." if falta_2o
                 else (ctx.get("proximo_passo_texto_base") or ctx["proximo_passo_lead"]) if aprovado and tb
                 else ctx["proximo_passo_lead"] if aprovado else "")
-    lead = (f"{com}{casa if com else casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)}{em_turno} "
+    lead = (f"{com}{casa if com else casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)}{(',' + em_turno + ',') if em_turno else ''} "
             f"{'o texto-base d' + ctx['apresentacao_lead'] if tb and ctx['apresentacao_lead'][:2] in ('o ', 'a ') else ctx['apresentacao_lead']}. {seguinte}").strip()
     if len(meritos) > 1:
         top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'} em {num(len(meritos))} turnos."
     else:
         top = f"{'Texto-base' if tb else 'Proposta'} foi {'aprovad' + ('o' if tb else 'a') if aprovado else 'rejeitad' + ('o' if tb else 'a')}{em_turno or (' em turno único' if nomes_turno[0] == 'turno único' and not tb else '')}."
     corpo = [f"<p>{esc(lead)}</p>", "<h2>Como foi a votação</h2>",
-             topico(top, frase_placar(meritos, nomes_turno))]
+             topico(top, " ".join(x for x in (frase_placar(meritos, nomes_turno), frase_quorum(ctx, camara),
+                                             ctx.get("_frase_1o")) if x))]
     pg = paragrafo_governo(vu)
     if pg:
         corpo.append(pg)
@@ -437,8 +455,8 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
     obj = ctx.get("nome_curto", ctx["apelido"])
     art_obj = ctx.get("artigo", "o")
     fim = f"{turno_txt}."
-    frase_placar_casa = (f" {casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)} "
-                         f"{('o texto-base d' + art_obj) if ctx.get('texto_base', True) else art_obj} {obj} por {num(pt['Sim'])} votos a {num(pt['Não'])}.")
+    frase_placar_casa = (f" {casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)}"
+                         f"{(',' + ctx['_em_turno'] + ',') if ctx.get('_em_turno') else ''} {('o texto-base d' + art_obj) if ctx.get('texto_base', True) else art_obj} {obj} por {num(pt['Sim'])} votos a {num(pt['Não'])}.")
     if len(membros) == 1:
         r = membros[0]
         x = r["votos"][ult]
@@ -547,6 +565,18 @@ def gerar(ctx, data, votacoes=None, destaques=None):
     notas["alertas"] = [f"{v['pauta']['id_votacao']}: validação não fechou, revisar antes de publicar"
                         for v in meritos if not v["validacao"].get("ok")]
     notas["destaques_nao_cobertos"] = [n for n in notas["votacoes_da_materia"] if n["tipo"] in ("destaque", "outro")]
+    if ctx.get("so_turno"):  # ex. PEC: textos só do segundo turno, com o placar do primeiro numa frase
+        primeiro = [v for v in meritos if turno(v) == "primeiro turno"]
+        meritos = [v for v in meritos if turno(v) == ctx["so_turno"]][-1:]
+        if not meritos:
+            notas["aviso"] = f"{ctx['so_turno']} ainda não votado"
+            return None, notas
+        if ctx["so_turno"] == "segundo turno":
+            if primeiro:
+                ctx["_frase_1o"] = frase_1o_turno(primeiro[-1])
+            else:
+                notas["alertas"].append("primeiro turno não encontrado nas votações do dia: texto sai sem o placar dele")
+        ctx["_em_turno"] = f" em {ctx['so_turno']}"
     nomes_turno = [turno(v) for v in meritos]
     if len(set(nomes_turno)) < len(nomes_turno):  # ex. duas votações "turno único": numera
         nomes_turno = [f"votação {k + 1}" for k in range(len(meritos))]

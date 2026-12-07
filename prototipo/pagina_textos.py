@@ -34,7 +34,7 @@ def main():
     else:
         g = tx.pop("geral")
         partes.append('<h2>Texto principal</h2>' + bloco("geral", "Atualizado com todas as votações", *g, aberto=True))
-        if a.versoes:
+        if a.versoes and not ctx.get("so_turno"):  # textos de um turno só não têm versão 1
             mer = [v for v in vs if str(v["pauta"]["id_proposicao"]) == str(ctx["id_proposicao"]) and T.tipo_votacao(v) == "merito"]
             mer.sort(key=lambda v: v["pauta"]["encerrada_em"])
             if len(mer) > 1:

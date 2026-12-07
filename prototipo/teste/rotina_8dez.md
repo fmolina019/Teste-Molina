@@ -8,6 +8,7 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
 | Casa | Matéria | Vigia (2º argumento) | Contexto | Página (file_path) | URL publicada |
 | --- | --- | --- | --- | --- | --- |
 | Senado | PL 2720/2023 (PEPs), código 158351, pauta de 8/12, sessão das 14h, relator Cid Gomes | `"PL 2720/2023"` | `contexto/pl_peps.json` | `textos_pl2720.html` | https://claude.ai/artifact/NGPHBprWDbhGkUYUegnLdC |
+| Câmara | PEC 32/2015 (maioridade penal), id 1228863; comissão especial às 10h, plenário só se a comissão aprovar (sessão das 13h55); textos só do segundo turno | `1228863-` | `contexto/pec_maioridade.json` | `textos_pec32.html` | https://claude.ai/artifact/3LKtmHqoxGbvfAYpSe1QLj |
 
 ## Início (8/12, 7h)
 
@@ -36,6 +37,12 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
    siglas explicadas na primeira menção, sem adjetivos, destaques fora).
 4. Publicar com Artifact no mesmo file_path (URL da tabela), commit e push, avisar no chat com o placar e os alertas.
 5. Destaques não entram nos textos e não precisam de vigia.
+6. PEC 32/2015: os textos saem só do segundo turno (`so_turno` no contexto); o placar do primeiro turno entra numa frase.
+   Requerimento, quebra de interstício, primeiro turno e destaques acordam o vigia: só avisar no chat (primeiro turno com o
+   placar) e religar o vigia. A votação da comissão especial (órgão PEC03215) não passa pelo monitor, que só lê o plenário:
+   conferir na API (`/proposicoes/1228863/votacoes`) depois das 10h e, se o parecer for aprovado, acrescentar o resultado
+   ao contexto e avisar no chat. Antes de publicar, conferir na descrição da votação se o plenário aprovou o substitutivo
+   da comissão ou uma emenda aglutinativa e, se o texto mudou, ajustar os parágrafos de contexto sobre o conteúdo.
 
 ## Fim (9/12, 7h02)
 

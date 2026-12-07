@@ -1,0 +1,63 @@
+{
+ "casa": "camara",
+ "id_proposicao": 1228863,
+ "materia": "PEC 32/2015",
+ "apelido": "PEC da maioridade penal",
+ "artigo": "a",
+ "nome_curto": "PEC da maioridade penal",
+ "apresentacao_lead": "a PEC (Proposta de Emenda à Constituição) que reduz a maioridade penal de 18 para 16 anos",
+ "so_turno": "segundo turno",
+ "proximo_passo_lead": "O texto segue agora para o Senado, onde também precisa ser aprovado em dois turnos.",
+ "texto_base": "auto",
+ "proximo_passo_texto_base": "Deputados ainda vão analisar destaques que podem alterar o texto.",
+ "incluir_destaques": false,
+ "fonte_contexto": "Matéria do UOL 'Relator apresenta parecer pela redução da maioridade penal para 16 anos', enviada pela redação; autoria, apensadas e vigência do parecer (PRL 1 PEC03215) da API da Câmara",
+ "paragrafos": [
+  {
+   "topico": "Proposta reduz a maioridade penal para 16 anos em todos os crimes.",
+   "texto": "A responsabilização a partir dos 16 anos para todos os crimes foi proposta pelo relator na comissão especial, deputado Mendonça Filho (PL-PE). A PEC original foi apresentada em 2015 pelo deputado Gonzaga Patriota e tramitou junto com outras duas propostas sobre o tema, de 2026."
+  },
+  {
+   "topico": "Adolescentes vão cumprir pena separados dos adultos.",
+   "texto": "Pela proposta, quem tem entre 16 e 18 anos incompletos deve ficar preso em locais separados dos destinados a adultos e ter \"tratamento menos gravoso\" do que o dado a maiores de 18 anos."
+  },
+  {
+   "topico": "Condenados poderão ser considerados reincidentes.",
+   "texto": "Hoje, os atos infracionais praticados antes dos 18 anos não podem ser usados para caracterizar reincidência criminal na vida adulta. \"A prescrição dos crimes será regulada a partir da gravidade deles, nos termos do art. 109 do Código Penal, e não mais a partir de parâmetros socioeducativos\", diz o voto do relator."
+  },
+  {
+   "topico": "Mudança depende de uma lei.",
+   "texto": "Pelo parecer do relator, a nova idade só passa a valer quando entrar em vigor uma lei que regulamente a mudança, que o Congresso terá 180 dias para votar. Até lá, adolescentes de 16 e 17 anos continuam sujeitos ao ECA (Estatuto da Criança e do Adolescente)."
+  },
+  {
+   "topico": "Relator fala em \"percepção de impunidade\".",
+   "texto": "Mendonça Filho afirma que a proposta busca \"oferecer resposta equilibrada a um problema real de justiça\" e atenuar a \"percepção de impunidade que hoje fragiliza a confiança da sociedade\" no sistema de justiça. \"Por fim, e sobretudo, reconhece-se às vítimas e a suas famílias que a gravidade da violação que sofreram não é diminuída pela idade de quem a praticou\", diz o texto."
+  },
+  {
+   "topico": "Tema voltou a ganhar força na campanha eleitoral.",
+   "texto": "O presidente Lula (PT) passou a defender a redução para 16 anos em casos de crimes hediondos, contrariando a posição histórica do PT. A bancada do partido se manteve contrária à mudança. O líder do PT na Câmara, deputado Pedro Uczai (PT-SC), se manifestou publicamente contra a medida."
+  },
+  {
+   "topico": "Relator cobrou \"coerência\" de Lula.",
+   "texto": "Em entrevista ao UOL, Mendonça Filho cobrou que Lula mantenha a \"coerência\" e atue junto à bancada do PT para viabilizar a aprovação da PEC. Segundo ele, caso o presidente recue do apoio, haverá um \"estelionato\"."
+  },
+  {
+   "topico": "Redução ficou fora da PEC da Segurança.",
+   "texto": "A oposição tentou incluir a redução da maioridade na PEC da Segurança, aprovada no Senado no início de novembro, mas o governo conseguiu fazer com que a proposta tramitasse de forma separada. Na ocasião, o líder da oposição, Rogério Marinho (PL-RN), sugeriu a redução para 16 anos em crimes comuns e para 14 em casos hediondos. Já o líder do PT no Senado, Camilo Santana (PT-CE), apresentou emenda que previa a redução para 16 anos em crimes hediondos, o que provocou uma crise na bancada petista."
+  },
+  {
+   "topico": "Debate ficou com a Câmara.",
+   "texto": "O presidente do Senado, Davi Alcolumbre (União-AP), decidiu não levar o tema à votação após um pedido do presidente da Câmara, Hugo Motta (Republicanos-PB), que argumentou que o assunto já estava em discussão entre os deputados. A comissão especial da Câmara realizou uma série de audiências públicas para debater o tema."
+  }
+ ],
+ "paragrafos_partido": [
+  0,
+  1,
+  5
+ ],
+ "fechamento": {
+  "topico": "PEC segue para o Senado.",
+  "texto": "Lá, a proposta precisa ser aprovada em dois turnos, com o voto de pelo menos 49 dos 81 senadores. Se o Senado aprovar o mesmo texto, a emenda é promulgada pelo Congresso, sem passar por sanção presidencial."
+ },
+ "titulo_partido": "Como {art} {partido} votou na PEC da maioridade penal? Veja nome por nome"
+}
