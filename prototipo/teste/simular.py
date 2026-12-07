@@ -1,52 +1,103 @@
 #!/usr/bin/env python3
-"""Simulação para a redação: gera os textos do PL das big techs com VOTOS FICTÍCIOS.
+"""Simulação com votos FICTÍCIOS para a redação ver o formato final dos textos.
 
-Os votos são copiados de outra votação real (PL 1969/2022, 24/11/2026) só para dar um padrão
-realista de bancadas. Título e primeiro parágrafo de cada texto saem marcados como simulação,
-para a marca ir junto quando o texto for copiado.
-Uso: python3 teste/simular.py  → textos_simulacao.html
+- Senado rejeita o PL 2720/2023 (lista de 81 senadores de uma votação real, votos sorteados por partido).
+- Câmara aprova a PEC 32/2015 em dois turnos (votos de outra PEC, a 5/2023, emprestados só como molde).
+
+Uso (em prototipo/): python3 teste/simular.py
+Gera textos_sim_pl2720.html e textos_sim_pec32.html.
 """
-import copy, json, re, sys
-sys.path.insert(0, "/home/user/Teste-Molina/prototipo")
-import listas, textos as T, pagina_textos as P
+import copy, json, random, sys
+from pathlib import Path
 
-FONTE = "saida/listas/camara/2026-11-24/2332174-59.json"
-AVISO = ("SIMULAÇÃO PARA TESTE: o PL das big techs ainda não foi votado. Os votos e o placar abaixo "
-         "são fictícios, copiados de outra votação, e servem só para mostrar o formato.")
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ))
+import listas, pagina_textos as P, textos as T  # noqa: E402
 
-v = copy.deepcopy(json.load(open(FONTE, encoding="utf-8")))
-p = T.placar(v)
-total = p["Sim"] + p["Não"] + p["Abstenção"]
-v["pauta"].update({"id_votacao": "SIMULACAO-1", "id_proposicao": 2562481, "materia": "PL 4675/2025",
-                   "data_sessao": "2026-12-02", "encerrada_em": "2026-12-02T19:30:00",
-                   "o_que_foi_votado": "Votação em turno único.",
-                   "resultado": f"Aprovado o Substitutivo ao Projeto de Lei nº 4.675, de 2025. Sim: {p['Sim']}; Não: {p['Não']}; "
-                                f"Abstenção: {p['Abstenção']}; Total: {total}."})
-listas.camara = lambda data: [v]
-listas.senado = lambda data: []
-T.quando = lambda data: "hoje"
-T.gravar = lambda *a, **k: None
-# destaques fictícios: um aprovado (supressão de artigo) e um rejeitado
-T.destaques_camara = lambda prop, data: [
-    {"id": "SIMULACAO-D1", "registro": "2026-12-02T20:00:00", "resultado": "Suprimido o texto.",
-     "abertura": "Votação do DTQ 4 (NOVO): Destaque para Votação em Separado do art. 12 do Substitutivo ao Projeto de Lei nº 4.675, de 2025, com vistas à sua supressão, apresentado ao PL 4675/2025 (161, I)."},
-    {"id": "SIMULACAO-D2", "registro": "2026-12-02T20:20:00", "resultado": "Mantido o texto.",
-     "abertura": "Votação do DTQ 7 (PL): Destaque para Votação em Separado do art. 3º do Substitutivo ao Projeto de Lei nº 4.675, de 2025, apresentado ao PL 4675/2025 (161, I)."}]
-gerar = T.gerar
+DATA = "2026-12-08"
+T.quando = lambda data: "hoje"  # como sairá no dia da votação
+AVISO = ('<p style="border:2px solid #c0392b;padding:12px 14px;border-radius:6px;font-weight:600">'
+         'SIMULAÇÃO COM VOTOS FICTÍCIOS. Os nomes são de parlamentares reais, mas os votos, o placar e as orientações '
+         'foram inventados para mostrar o formato. Não publicar.</p>')
+NAO_VOTOU_SF = "Presente – Não registrou voto (P-NRV)"
 
 
-def gerar_marcado(ctx, data, vs=None):
-    tx, notas = gerar(ctx, data, vs)
-    for k, (t, corpo) in (tx or {}).items():
-        tx[k] = (f"[SIMULAÇÃO] {t}", f"<p><strong>{T.esc(AVISO)}</strong></p>\n{corpo}")
-    return tx, notas
+def por_partido(v, orient):
+    """Refaz lista_por_partido (orientação e contagem) depois de mudar os votos."""
+    grupos = {}
+    for p in v["lista_nominal"]:
+        g = grupos.setdefault(p["partido"], {"partido": p["partido"], "bancada_na_votacao": 0,
+                                             "orientacao": orient.get(p["partido"]), "contagem": {}, "votos": {}})
+        g["bancada_na_votacao"] += 1
+        g["contagem"][p["voto"]] = g["contagem"].get(p["voto"], 0) + 1
+        g["votos"].setdefault(p["voto"], []).append({"nome": p["nome"], "uf": p["uf"], "id": p["id"]})
+    v["lista_por_partido"] = sorted(grupos.values(), key=lambda g: -g["bancada_na_votacao"])
 
 
-T.gerar = gerar_marcado
-sys.argv = ["pagina_textos.py", "--contexto", "contexto/pl_big_techs.json", "--data", "2026-12-02",
-            "--titulo", "Simulação de textos", "--saida", "textos_simulacao.html"]
-P.main()
-s = open("textos_simulacao.html", encoding="utf-8").read()
-s = s.replace("textos para a redação</h1>", "simulação dos textos</h1>", 1).replace(
-    '<p class="lede">', f'<p class="lede"><strong>{T.esc(AVISO)}</strong> ', 1)
-open("textos_simulacao.html", "w", encoding="utf-8").write(s)
+def senado():
+    base = next(v for v in listas.senado("2026-11-11") if len(v["lista_nominal"]) == 81)
+    v = copy.deepcopy(base)
+    rnd = random.Random(2720)
+    # chance de votar a favor, por partido (fictício)
+    favor = {"PL": .85, "PP": .8, "REPUBLICANOS": .75, "UNIÃO": .6, "PODEMOS": .5, "MDB": .35, "PSD": .3,
+             "PSDB": .3, "PT": .05, "PSB": .1, "PDT": .1}
+    for p in v["lista_nominal"]:
+        if p["voto"].startswith("Presidente"):
+            continue
+        r = rnd.random()
+        p["voto"] = (NAO_VOTOU_SF if r < .1 else
+                     "Sim" if rnd.random() < favor.get(p["partido"], .3) else
+                     "Abstenção" if r > .985 else "Não")
+    pl = T.placar(v)
+    v["pauta"].update({
+        "id_votacao": 99001, "data_sessao": DATA, "inicio": f"{DATA}T16:00:00", "encerrada_em": f"{DATA}T16:20:00",
+        "materia": "PL 2720/2023", "id_proposicao": 158351,
+        "url_materia": "https://www25.senado.leg.br/web/atividade/materias/-/materia/158351",
+        "o_que_foi_votado": "Votação nominal do Projeto de Lei nº 2.720, de 2023, nos termos do parecer.",
+        "resultado": "Rejeitado",
+        "informe": f"Projeto rejeitado (Sim: {pl['Sim']}; Não: {pl['Não']}; Abstenção: {pl['Abstenção']}). "
+                   "A matéria vai ao Arquivo."})
+    orient = {"PL": "Sim", "PP": "Sim", "REPUBLICANOS": "Sim", "PT": "Não", "PSB": "Não", "PDT": "Não", "MDB": "Livre",
+              "PSD": "Livre"}
+    v["orientacoes_brutas"] = [{"partido": "Governo", "voto": "NÃO"}, {"partido": "Oposição", "voto": "SIM"}] + \
+                              [{"partido": k, "voto": x.upper()} for k, x in orient.items()]
+    por_partido(v, orient)
+    v["validacao"].update({"placar_oficial": {k: pl[k] for k in ("Sim", "Não", "Abstenção")}, "ok": True})
+    return v
+
+
+def camara():
+    vs = listas.camara("2026-05-28")
+    out = []
+    for vid, seq, turno in (("2351506-104", "900", "primeiro"), ("2351506-122", "901", "segundo")):
+        v = copy.deepcopy(next(x for x in vs if x["pauta"]["id_votacao"] == vid))
+        pl = T.placar(v)
+        res = (f"Aprovada, em {turno} turno, a Proposta de Emenda à Constituição nº 32, de 2015. "
+               f"Sim: {pl['Sim']}; Não: {pl['Não']}; Abstenção: {pl['Abstenção']}.")
+        v["pauta"].update({"id_votacao": f"1228863-{seq}", "data_sessao": DATA,
+                           "encerrada_em": f"{DATA}T{'19:10' if turno == 'primeiro' else '21:05'}:00",
+                           "materia": "PEC 32/2015", "id_proposicao": 1228863,
+                           "url_materia": "https://www.camara.leg.br/propostas-legislativas/1228863",
+                           "o_que_foi_votado": ("Votação do Substitutivo adotado pela Comissão Especial."
+                                                if turno == "primeiro" else "Votação em segundo turno."),
+                           "resultado": res})
+        for o in v["orientacoes_brutas"]:
+            if (o.get("lideranca") or o.get("partido")) == "Governo":
+                o["orientacao"] = "Liberado"
+        out.append(v)
+    return out
+
+
+def main():
+    for ctxf, vs, saida in (("contexto/pl_peps.json", [senado()], "textos_sim_pl2720.html"),
+                            ("contexto/pec_maioridade.json", camara(), "textos_sim_pec32.html")):
+        ctx = json.load(open(RAIZ / ctxf, encoding="utf-8"))
+        html = P.montar(ctx, DATA, vs, "Simulação de votação", aviso=AVISO)
+        html = html.replace(": textos para a redação</h1>", ": simulação dos textos</h1>")
+        html = html.replace("Gerados a partir das listas oficiais", "Simulação montada sobre listas de outra votação")
+        (RAIZ / saida).write_text(html, encoding="utf-8")
+        print(saida)
+
+
+if __name__ == "__main__":
+    main()

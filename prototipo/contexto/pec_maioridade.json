@@ -59,5 +59,12 @@
   "topico": "PEC segue para o Senado.",
   "texto": "Lá, a proposta precisa ser aprovada em dois turnos, com o voto de pelo menos 49 dos 81 senadores. Se o Senado aprovar o mesmo texto, a emenda é promulgada pelo Congresso, sem passar por sanção presidencial."
  },
- "titulo_partido": "Como {art} {partido} votou na PEC da maioridade penal? Veja nome por nome"
+ "titulo_partido": "Como {art} {partido} votou na PEC da maioridade penal? Veja nome por nome",
+ "rejeicao": {
+  "lead": "Com a rejeição, a PEC é arquivada.",
+  "fechamento": {
+   "topico": "PEC vai para o arquivo.",
+   "texto": "Pela Constituição, o conteúdo de uma PEC rejeitada não pode ser apresentado de novo na mesma sessão legislativa."
+  }
+ }
 }

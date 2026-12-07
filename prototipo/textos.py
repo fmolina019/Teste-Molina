@@ -407,13 +407,13 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
                 else "")
     seguinte = ("A proposta ainda precisa ser votada em segundo turno antes de seguir adiante." if falta_2o
                 else (ctx.get("proximo_passo_texto_base") or ctx["proximo_passo_lead"]) if aprovado and tb
-                else ctx["proximo_passo_lead"] if aprovado else "")
+                else ctx["proximo_passo_lead"] if aprovado else (ctx.get("rejeicao") or {}).get("lead", ""))
     lead = (f"{com}{casa if com else casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)}{(',' + em_turno + ',') if em_turno else ''} "
             f"{'o texto-base d' + ctx['apresentacao_lead'] if tb and ctx['apresentacao_lead'][:2] in ('o ', 'a ') else ctx['apresentacao_lead']}. {seguinte}").strip()
     if len(meritos) > 1:
         top = f"Proposta foi {'aprovada' if aprovado else 'rejeitada'} em {num(len(meritos))} turnos."
     else:
-        top = f"{'Texto-base' if tb else 'Proposta'} foi {'aprovad' + ('o' if tb else 'a') if aprovado else 'rejeitad' + ('o' if tb else 'a')}{em_turno or (' em turno único' if nomes_turno[0] == 'turno único' and not tb else '')}."
+        top = f"{'Texto-base' if tb else 'Proposta'} foi {'aprovad' + ('o' if tb else 'a') if aprovado else 'rejeitad' + ('o' if tb else 'a')}{em_turno}."
     corpo = [f"<p>{esc(lead)}</p>", "<h2>Como foi a votação</h2>",
              topico(top, " ".join(x for x in (frase_placar(meritos, nomes_turno), frase_quorum(ctx, camara),
                                              ctx.get("_frase_1o")) if x))]
@@ -430,6 +430,8 @@ def texto_geral(ctx, meritos, h, nomes_turno, data):
     corpo += [paragrafo(p) for p in ctx["paragrafos"]]
     if aprovado and not falta_2o and ctx.get("fechamento"):
         corpo.append(paragrafo(ctx["fechamento"]))
+    elif not aprovado and (ctx.get("rejeicao") or {}).get("fechamento"):
+        corpo.append(paragrafo(ctx["rejeicao"]["fechamento"]))
     return titulo, "\n\n".join(corpo)
 
 
@@ -533,6 +535,8 @@ def texto_partidos(ctx, meritos, h, nomes_turno, data):
     corpo += [paragrafo(ctx["paragrafos"][i]) for i in ctx.get("paragrafos_partido", [])]
     if aprovado and nomes_turno[-1] != "primeiro turno" and ctx.get("fechamento"):
         corpo.append(paragrafo(ctx["fechamento"]))
+    elif not aprovado and (ctx.get("rejeicao") or {}).get("fechamento"):
+        corpo.append(paragrafo(ctx["rejeicao"]["fechamento"]))
     return titulo, "\n\n".join(corpo)
 
 
@@ -589,7 +593,8 @@ def gerar(ctx, data, votacoes=None, destaques=None):
             ctx["proximo_passo_lead"], ctx["fechamento"] = escolha["lead"], escolha.get("fechamento")
         else:
             ctx["fechamento"] = None
-            if not ctx.get("texto_base"):  # no texto-base o lead já diz que faltam os destaques
+            rejeitado = "Aprovad" not in str(meritos[-1]["pauta"]["resultado"])[:40]
+            if not ctx.get("texto_base") and not rejeitado:  # no texto-base o lead já diz que faltam os destaques
                 notas["alertas"].append("passo seguinte não confirmado no informe do Senado (sanção ou volta à Câmara): "
                                         "lead sai sem a frase do passo seguinte, revisar antes de publicar")
     if not ctx.get("incluir_destaques", False):  # foco na votação principal: texto sai sem esperar destaques

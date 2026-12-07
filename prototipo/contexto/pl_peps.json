@@ -80,5 +80,12 @@
   6
  ],
  "fechamento": null,
- "titulo_partido": "Como {art} {partido} votou no projeto sobre PEPs? Veja nome por nome"
+ "titulo_partido": "Como {art} {partido} votou no projeto sobre PEPs? Veja nome por nome",
+ "rejeicao": {
+  "lead": "Com a rejeição, o projeto é arquivado.",
+  "fechamento": {
+   "topico": "Projeto vai para o arquivo.",
+   "texto": "Pela Constituição, um projeto aprovado por uma Casa e rejeitado pela outra é arquivado."
+  }
+ }
 }

@@ -26,6 +26,13 @@ def main():
     a = ap.parse_args()
     ctx = json.load(open(a.contexto, encoding="utf-8"))
     vs = listas.camara(a.data) if ctx["casa"] == "camara" else listas.senado(a.data)
+    open(a.saida, "w", encoding="utf-8").write(montar(ctx, a.data, vs, a.titulo, a.versoes))
+    print(a.saida)
+
+
+def montar(ctx, data, vs, titulo, versoes=False, aviso=""):
+    """Página completa (HTML) com os textos de uma matéria a partir das votações já baixadas."""
+    a = argparse.Namespace(data=data, titulo=titulo, versoes=versoes)
     tx, notas = T.gerar(ctx, a.data, vs)
     T.gravar(ctx, a.data, tx, notas)
     partes = []
@@ -53,7 +60,7 @@ def main():
 <header class="band"><div class="wrap"><h1>{html.escape(ctx['materia'])}: textos para a redação</h1>
 <p class="lede">Gerados a partir das listas oficiais {'da Câmara' if ctx['casa']=='camara' else 'do Senado'} de {html.escape(a.data)}, conferidas com o placar. Revisar antes de publicar. Seção: Política.</p></div></header>
 <main class="band"><div class="wrap">
-{''.join(partes)}
+{aviso}{''.join(partes)}
 <h2>Votações da matéria no dia</h2>
 <div class="scroll"><table><thead><tr><th>Votação</th><th>Tipo</th><th>Resultado oficial</th><th>Lista confere</th></tr></thead><tbody>{vot}</tbody></table></div>
 {('<h3>Alertas</h3><ul>' + alert + '</ul>') if alert else ''}
@@ -66,8 +73,7 @@ document.querySelectorAll('.acoes button').forEach(b=>b.addEventListener('click'
  try{{await navigator.clipboard.writeText(v);em.textContent='Copiado'}}catch(e){{em.textContent='Não deu para copiar: selecione o texto'}}
  setTimeout(()=>em.textContent='',2500)}}));
 }}</script>"""
-    open(a.saida, "w", encoding="utf-8").write(out)
-    print(a.saida)
+    return out
 
 
 if __name__ == "__main__":
