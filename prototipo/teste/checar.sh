@@ -13,7 +13,7 @@ M=list(csv.DictReader(open(D+'mudancas.csv'))); PL={'Sim','Não','Abstenção','
 print('mudancas',len(M),'| no placar',sum(1 for m in M if m['antes'] in PL or m['depois'] in PL))
 print('sessao',list(csv.DictReader(open(D+'sessoes.csv')))[-1])
 PY
-cd .. && git add prototipo/dados_$P prototipo/textos_votacao.html && git commit -qm "Monitor $P: checagem $2
+cd .. && git add prototipo/dados_$P prototipo/textos_*.html && git commit -qm "Monitor $P: checagem $2
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01QU99D7GuJBXRZUsnGHS5gH" ; git push -q -u origin claude/epic-heisenberg-5eduq6 && echo push-ok

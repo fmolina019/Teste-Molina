@@ -1,0 +1,45 @@
+{
+ "casa": "senado",
+ "id_proposicao": "158351",
+ "materia": "PL 2720/2023",
+ "apelido": "projeto sobre PEPs",
+ "artigo": "o",
+ "nome_curto": "projeto sobre PEPs",
+ "apresentacao_lead": "o projeto que torna crime a discriminação de PEPs (Pessoas Politicamente Expostas), investigados e réus, inclusive pelos bancos na abertura e na manutenção de contas",
+ "proximo_passo_lead": "",
+ "texto_base": "auto",
+ "proximo_passo_texto_base": "Senadores ainda vão analisar destaques que podem alterar o texto.",
+ "incluir_destaques": false,
+ "proximo_passo_por_destino": {
+  "sancao": {
+   "lead": "Texto segue para sanção presidencial.",
+   "fechamento": {"topico": "Projeto vai à sanção.", "texto": "O presidente Lula tem 15 dias úteis para sancionar ou vetar o texto."}
+  },
+  "camara": {
+   "lead": "Como foi alterado pelos senadores, texto volta para a Câmara dos Deputados.",
+   "fechamento": {"topico": "Projeto volta para a Câmara.", "texto": "Os deputados vão analisar as mudanças feitas pelos senadores. Depois, o texto segue para sanção presidencial."}
+  }
+ },
+ "fonte_contexto": "Matéria do UOL 'Projeto sobre PEPs pode enfraquecer combate ao crime, dizem bancos', enviada pela redação; autoria e relatoria da API do Senado",
+ "paragrafos": [
+  {"topico": "Projeto veio da Câmara dos Deputados.",
+   "texto": "A proposta é da deputada Dani Cunha (PL-RJ) e chegou ao Senado em 2023. O relator no Senado é Cid Gomes (PSB-CE)."},
+  {"topico": "Proposta pretende proteger PEPs de recusas abusivas no acesso a serviços financeiros.",
+   "texto": "O texto obriga a abertura e a manutenção de contas para investigados ou réus em processos judiciais. A medida abrange pessoas respondendo a investigação preliminar, termo circunstanciado, inquérito ou qualquer outro procedimento investigatório de infração penal, civil ou administrativa."},
+  {"topico": "Bancos podem cometer crime se encerrarem contas nessas condições.",
+   "texto": "Para entidades do setor financeiro, punir criminalmente as instituições nesses casos acaba por fomentar a lavagem de dinheiro e o crime organizado."},
+  {"topico": "Setor financeiro critica o projeto.",
+   "texto": "Um posicionamento conjunto foi assinado por entidades como ABBC, Abecs, Abipag, Abranet, Febraban e Zetta. As associações reconhecem que é legítimo evitar a privação injustificada de serviços bancários para quem exerce cargo público relevante, mas afirmam que o texto flexibiliza o monitoramento de pessoas que não são PEPs."},
+  {"topico": "Regras atuais permitem bloquear e encerrar contas.",
+   "texto": "A Lei de Prevenção à Lavagem de Dinheiro (Lei 9.613/1998), a Circular 3.978/2020 do BC (Banco Central) e a Resolução 4.753/2019 do CMN (Conselho Monetário Nacional) exigem atenção especial a operações com indícios de crimes. As normas autorizam bloqueios e encerramentos sem aviso prévio ao cliente."},
+  {"topico": "STJ já confirmou que bancos podem encerrar contas.",
+   "texto": "No Recurso Especial 1.941.347, o STJ (Superior Tribunal de Justiça) reconheceu que a conta corrente se baseia em confiança mútua e pode ser encerrada por iniciativa da instituição financeira."},
+  {"topico": "Entidades veem risco para a economia.",
+   "texto": "Segundo as associações, o projeto contraria recomendações do Gafi (Grupo de Ação Financeira Internacional), o que compromete avaliações do Brasil e pode afetar o fluxo de capitais, a balança de pagamentos, o câmbio e o custo de vida."},
+  {"topico": "Setor pede mais debate.",
+   "texto": "Em nota conjunta, as associações defenderam maior debate técnico e político antes de qualquer votação no Congresso."}
+ ],
+ "paragrafos_partido": [0, 1, 3],
+ "fechamento": null,
+ "titulo_partido": "Como {art} {partido} votou no projeto sobre PEPs? Veja nome por nome"
+}

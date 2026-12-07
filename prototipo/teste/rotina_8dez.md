@@ -1,0 +1,44 @@
+# Rotina do teste de 8 a 9/12/2026
+
+Janela: de 8/12, 7h, a 9/12, 7h (horário de Brasília). Pasta do monitor: `monitor8dez`.
+Comandos rodam em `/home/user/Teste-Molina/prototipo`.
+
+## Matérias acompanhadas
+
+| Casa | Matéria | Vigia (2º argumento) | Contexto | Página (file_path) | URL publicada |
+| --- | --- | --- | --- | --- | --- |
+| Senado | PL 2720/2023 (PEPs), código 158351, pauta de 8/12, sessão das 14h, relator Cid Gomes | `"PL 2720/2023"` | `contexto/pl_peps.json` | `textos_pl2720.html` | https://claude.ai/artifact/NGPHBprWDbhGkUYUegnLdC |
+
+## Início (8/12, 7h)
+
+1. Em segundo plano (run_in_background, timeout 7200000):
+   `python3 monitor.py --intervalo 30 --recheck 600 --dias 7 --duracao 86400 --pasta monitor8dez >> saida/monitor8dez.log 2>&1`
+2. Para cada matéria, um vigia em segundo plano: `sleep 25; bash teste/vigia.sh monitor8dez "<vigia>"`.
+3. `bash teste/checar.sh monitor8dez "HH:MM BRT"`.
+
+## Checagem de hora em hora
+
+1. Antes de reiniciar: ver no estado (`saida/monitor8dez/estado.json`, meta `materia`) e na API se surgiu votação nova
+   das matérias, para não perdê-la na troca do vigia.
+2. `pkill -f "python3 monitor.py"; pkill -f "teste/vigia.sh"` e reiniciar monitor e vigias como no início
+   (o prazo fica gravado no estado: não muda ao reiniciar).
+3. `bash teste/checar.sh monitor8dez "HH:MM BRT"` e `python3 teste/conferir_api.py monitor8dez 2026-12-08`.
+4. Responder em poucas linhas, em português: ciclos, votações novas, mudanças no placar, erros, buracos, sessões.
+   Mudança só de presença (NCom, P-NRV, AP) fica registrada, sem alerta.
+
+## Quando o vigia acordar com votação da matéria
+
+1. Ver se é a votação de mérito (texto-base ou projeto). Requerimento, destaque ou votação sem nomes: só avisar e religar o vigia
+   depois que o monitor registrar a votação.
+2. Gerar: `python3 pagina_textos.py --contexto <contexto> --data <data da votação> --versoes --titulo "Textos de votação" --saida <página>`.
+3. Revisar: conta de 81 senadores (ou 513 deputados) fechando, alertas da página, passo seguinte (no Senado vem do informe
+   legislativo: "vai à sanção" ou "vai/retorna à Câmara"), regras editoriais (aspas retas, zero a dez por extenso,
+   siglas explicadas na primeira menção, sem adjetivos, destaques fora).
+4. Publicar com Artifact no mesmo file_path (URL da tabela), commit e push, avisar no chat com o placar e os alertas.
+5. Destaques não entram nos textos e não precisam de vigia.
+
+## Fim (9/12, 7h02)
+
+Parar monitor e vigias sem reiniciar, rodar a checagem final, commit e push, apagar as tarefas agendadas do teste,
+e acrescentar a seção do teste ao relatório https://claude.ai/artifact/1gvaxgBfZvAApb7XdMwQhR (mesmo molde da seção do
+PL 4675/2025: resultado e linha do tempo, monitor, falhas e correções, textos) e ajustar o Resumo.

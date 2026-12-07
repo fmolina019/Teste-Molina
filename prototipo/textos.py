@@ -73,14 +73,15 @@ def esc(s) -> str:
 # ------------------------------------------------------------------ classificar votações
 def tipo_votacao(v) -> str:
     o, r = v["pauta"].get("o_que_foi_votado") or "", str(v["pauta"].get("resultado") or "")
-    if "DTQ" in o or "Destaque" in o:
+    senado = v["pauta"]["casa"].startswith("Senado")
+    if "DTQ" in o or "Destaque" in o or (senado and re.search(r"destacad[oa]", o)):
         return "destaque"
     if re.search(r"Requerimento|Recurso|preferência", r + " " + o):
         return "requerimento"
     if "turno" in (o + r).lower() or re.match(r"(Aprovad|Rejeitad)[oa] (o|a) (Projeto|Substitutivo|Subemenda|Medida|Proposta)", r):
         return "merito"
-    if v["pauta"]["casa"].startswith("Senado") and not re.search(r"Emenda", o):
-        return "merito"
+    if senado and (not re.search(r"Emenda", o) or "(Substitutivo)" in o):
+        return "merito"  # no Senado, o substitutivo vem como "Emenda nº X (Substitutivo)"
     return "outro"
 
 
@@ -210,7 +211,8 @@ def frase_placar(meritos, nomes_turno):
     partes = []
     for k, v in enumerate(meritos):
         p = placar(v)
-        s = f"{p['Sim']} votos a favor e {p['Não']} contra" if k == 0 else f"{p['Sim']} a favor e {p['Não']} contra"
+        contra = "nenhum contra" if p["Não"] == 0 else f"{num(p['Não'])} contra"
+        s = f"{num(p['Sim'])} votos a favor e {contra}" if k == 0 else f"{num(p['Sim'])} a favor e {contra}"
         if p["Abstenção"]:
             s += f", com {num(p['Abstenção'], fem=True)} {plural(p['Abstenção'], 'abstenção', 'abstenções')}"
         partes.append(s)
@@ -260,8 +262,8 @@ def frase_minoria(h, meritos, nomes_turno, casa_pl):
 def frase_governo(v):
     g, o = orientacao(v, "Governo"), orientacao(v, "Oposição")
     if not g and not o:
-        return ""
-    trad = {"Sim": "a favor", "Não": "contra", "Liberado": "liberou o voto", "Obstrução": "pela obstrução"}
+        return "", ""
+    trad = {"Sim": "a favor", "Não": "contra", "Liberado": "liberou o voto", "Livre": "liberou o voto", "Obstrução": "pela obstrução"}
     partes = []
     if g:
         partes.append("o governo orientou a base a votar " + trad.get(g, g.lower()) if g in ("Sim", "Não")
@@ -422,6 +424,8 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
     aprovado = "Aprovad" in str(vu["pauta"]["resultado"])[:40]
     casa_pl, casa = ("deputados", "a Câmara") if camara else ("senadores", "o Senado")
     a = art(sig)
+    sem = (nome or "").lower() in ("sem partido", "s/partido", "s/ partido")
+    de_nome = "sem partido" if sem else f"{'da' if a == 'a' else 'do'} {nome}"
     titulo = ctx.get("titulo_partido", "Como {art} {partido} votou no {apelido}? Veja nome por nome").format(
         art=a.upper() if False else a, partido=nome, apelido=ctx["apelido"])
     titulo = titulo[0].upper() + titulo[1:]
@@ -434,12 +438,12 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
     art_obj = ctx.get("artigo", "o")
     fim = f"{turno_txt}."
     frase_placar_casa = (f" {casa[0].upper() + casa[1:]} {'aprovou' if aprovado else 'rejeitou'} {quando(data)} "
-                         f"{('o texto-base d' + art_obj) if ctx.get('texto_base', True) else art_obj} {obj} por {pt['Sim']} votos a {pt['Não']}.")
+                         f"{('o texto-base d' + art_obj) if ctx.get('texto_base', True) else art_obj} {obj} por {num(pt['Sim'])} votos a {num(pt['Não'])}.")
     if len(membros) == 1:
         r = membros[0]
         x = r["votos"][ult]
         acao = {"Sim": "votou a favor", "Não": "votou contra", "Abstenção": "se absteve", "Obstrução": "registrou obstrução"}.get(x, "não votou")
-        lead = f"{'A única' if False else 'O único'} {casa_pl[:-1]} {'da' if a == 'a' else 'do'} {nome}, {r['nome']} ({r['uf']}), {acao}{fim}"
+        lead = f"O único {casa_pl[:-1] if camara else 'senador'} {de_nome}, {r['nome']} ({r['uf']}), {acao}{fim}"
     else:
         partes = []
         if cont["Sim"]:
@@ -454,9 +458,9 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
         unanime = [k for k in VOTOU if cont[k] == len(membros)]
         if unanime:
             acao = {"Sim": "votaram a favor", "Não": "votaram contra", "Abstenção": "se abstiveram", "Obstrução": "registraram obstrução"}[unanime[0]]
-            lead = f"Os {num(len(membros))} {casa_pl} {'da' if a == 'a' else 'do'} {nome} {acao}{fim}"
+            lead = f"Os {num(len(membros))} {casa_pl} {de_nome} {acao}{fim}"
         else:
-            lead = f"Dos {num(len(membros))} {casa_pl} {'da' if a == 'a' else 'do'} {nome}, {resumo}{fim}"
+            lead = f"Dos {num(len(membros))} {casa_pl} {de_nome}, {resumo}{fim}"
         if nv:
             lead += f" Outros {num(nv)} não votaram." if nv > 1 else " Um não votou."
     ori = None
@@ -464,7 +468,7 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
         for o in v.get("lista_por_partido", []):
             if o["partido"] == sig:
                 ori = o.get("orientacao")
-    corpo = [f"<h2>{esc(nome)}</h2>", f"<p>{esc(lead)}</p>"]
+    corpo = [f"<h2>{esc('Sem partido' if sem else nome)}</h2>", f"<p>{esc(lead)}</p>"]
     if ori:
         base = ori.split(" (via ")[0]
         trad = {"Sim": "a favor", "Não": "contra"}
@@ -476,7 +480,7 @@ def secao_partido(ctx, meritos, h, nomes_turno, data, sig):
                                   else "A orientação foi seguida por " + num(seguiu) + " dos " + num(len(membros)) + " " + casa_pl)
                                  + (turno_txt + "." if turno_txt else ".")) if len(membros) > 1 else ""))
         else:
-            corpo.append(topico(f"Partido {'liberou o voto' if base == 'Liberado' else 'orientou ' + base.lower()}{via}."))
+            corpo.append(topico(f"Partido {'liberou o voto' if base in ('Liberado', 'Livre') else 'orientou ' + base.lower()}{via}."))
     g = listas_por_voto(membros, nomes_turno, com_partido=False)
     corpo.append(bloco_listas(g))
     sem = sorted((r for r in membros if all(x not in VOTOU for x in r["votos"])), key=lambda r: listas.sem_acento(r["nome"]))
@@ -514,6 +518,17 @@ def texto_partidos(ctx, meritos, h, nomes_turno, data):
     return titulo, "\n\n".join(corpo)
 
 
+def destino_senado(v):
+    """'sancao', 'camara' ou None, pelo informe legislativo da votação no Senado."""
+    t = (v["pauta"].get("informe") or "").lower()
+    if "vai à sanção" in t or "à sanção" in t or "promulgação" in t:
+        return "sancao"
+    if any(x in t for x in ("volta à câmara", "retorna à câmara", "vai à câmara", "remetida à câmara",
+                            "volta à casa de origem", "retorna à casa de origem")):
+        return "camara"
+    return None
+
+
 def gerar(ctx, data, votacoes=None, destaques=None):
     camara = ctx["casa"] == "camara"
     ctx = dict(ctx)
@@ -535,6 +550,18 @@ def gerar(ctx, data, votacoes=None, destaques=None):
     nomes_turno = [turno(v) for v in meritos]
     if len(set(nomes_turno)) < len(nomes_turno):  # ex. duas votações "turno único": numera
         nomes_turno = [f"votação {k + 1}" for k in range(len(meritos))]
+    if ctx.get("texto_base") == "auto":  # texto-base quando a votação ressalva destaques
+        ctx["texto_base"] = "ressalvad" in (meritos[-1]["pauta"].get("o_que_foi_votado") or "").lower()
+    destino = destino_senado(meritos[-1]) if not camara else None
+    if ctx.get("proximo_passo_por_destino"):  # Senado: o passo seguinte depende de o texto ter mudado
+        escolha = ctx["proximo_passo_por_destino"].get(destino or "")
+        if escolha:
+            ctx["proximo_passo_lead"], ctx["fechamento"] = escolha["lead"], escolha.get("fechamento")
+        else:
+            ctx["fechamento"] = None
+            if not ctx.get("texto_base"):  # no texto-base o lead já diz que faltam os destaques
+                notas["alertas"].append("passo seguinte não confirmado no informe do Senado (sanção ou volta à Câmara): "
+                                        "lead sai sem a frase do passo seguinte, revisar antes de publicar")
     if not ctx.get("incluir_destaques", False):  # foco na votação principal: texto sai sem esperar destaques
         destaques = []
     if destaques is None:

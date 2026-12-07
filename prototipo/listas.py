@@ -319,6 +319,8 @@ def senado(data: str) -> list[dict]:
             "o_que_foi_votado": v.get("descricaoVotacao"),
             "resultado": {"A": "Aprovado", "R": "Rejeitado"}.get(v.get("resultadoVotacao"), v.get("resultadoVotacao")),
             "url_api": f"{c.SENADO}/votacao?codigoSessao={v.get('codigoSessao')}",
+            # texto da ata ligado à votação: diz se a matéria "vai à sanção" ou volta à Câmara
+            "informe": (v.get("informeLegislativo") or {}).get("texto"),
         }
         saida.append({"pauta": pauta, "secreta": secreta,
                       "validacao": validar(nominal, TOTAL_SENADO, oficial, secreta),

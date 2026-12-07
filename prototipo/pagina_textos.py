@@ -42,7 +42,7 @@ def main():
                 t1, _ = T.gerar(ctx, a.data, primeiro)
                 partes.append(bloco("v1", "Versão 1: publicada só com a primeira votação", *t1["geral"]))
         partes.append('<h2>Texto por partido</h2>' + bloco("partidos", "Todos os partidos, da maior bancada para a menor", *tx["partidos"]))
-    vot = "".join(f'<tr><td>{html.escape(n["id"])}</td><td>{html.escape(n["tipo"])}</td><td>{html.escape(str(n["resultado"]))}</td>'
+    vot = "".join(f'<tr><td>{html.escape(str(n["id"]))}</td><td>{html.escape(n["tipo"])}</td><td>{html.escape(str(n["resultado"]))}</td>'
                   f'<td>{"sim" if n["validacao_ok"] else "<b>revisar</b>"}</td></tr>' for n in notas["votacoes_da_materia"])
     alert = "".join(f"<li>{html.escape(x)}</li>" for x in notas.get("alertas", []))
     dest = len(notas.get("destaques_nao_cobertos", []))
@@ -51,7 +51,7 @@ def main():
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>{CSS}</style>
 <header class="band"><div class="wrap"><h1>{html.escape(ctx['materia'])}: textos para a redação</h1>
-<p class="lede">Gerados a partir das listas oficiais da {'Câmara' if ctx['casa']=='camara' else 'Senado'} de {html.escape(a.data)}, conferidas com o placar. Revisar antes de publicar. Seção: Política.</p></div></header>
+<p class="lede">Gerados a partir das listas oficiais {'da Câmara' if ctx['casa']=='camara' else 'do Senado'} de {html.escape(a.data)}, conferidas com o placar. Revisar antes de publicar. Seção: Política.</p></div></header>
 <main class="band"><div class="wrap">
 {''.join(partes)}
 <h2>Votações da matéria no dia</h2>
