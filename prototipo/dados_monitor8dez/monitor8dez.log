@@ -17,3 +17,8 @@ SESSAO camara=em andamento senado=em andamento
 erro senado: falhou: https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2026-12-08&dataFim=2026-12-08&_t=1796763619961470389 (HTTP Error 503: Service Unavailable)
 SESSAO camara=em andamento senado=em andamento
 SESSAO camara=em andamento senado=em andamento
+SESSAO camara=erro senado=em andamento
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-11-29&dataFim=2026-12-09&itens=88&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (HTTP Error 503: Service Unavailable)
+SESSAO camara=em andamento senado=em andamento
+NOVA Câmara:2662802-8 REQ 4638/2026 atraso=440s votos=476
+SESSAO camara=em andamento senado=em andamento
