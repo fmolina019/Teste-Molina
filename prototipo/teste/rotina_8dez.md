@@ -9,6 +9,7 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
 | --- | --- | --- | --- | --- | --- |
 | Senado | PL 2720/2023 (PEPs), código 158351, pauta de 8/12, sessão das 14h, relator Cid Gomes | `"PL 2720/2023"` | `contexto/pl_peps.json` | `textos_pl2720.html` | https://claude.ai/artifact/NGPHBprWDbhGkUYUegnLdC |
 | Câmara | PEC 32/2015 (maioridade penal), id 1228863; comissão especial às 10h, plenário só se a comissão aprovar (sessão das 13h55); textos só do segundo turno | `1228863-` | `contexto/pec_maioridade.json` | `textos_pec32.html` | https://claude.ai/artifact/3LKtmHqoxGbvfAYpSe1QLj |
+| Câmara e Senado | Listas sem texto: todas as votações nominais da janela, menos as duas matérias acima (pedido da redação para o ajuste fiscal) | `TODAS` | sem contexto: `python3 teste/listas_gerais.py` | `listas_votacoes.html` | https://claude.ai/artifact/EnUad8DHTrnrUU3xKnNBSn |
 
 ## Início (8/12, 7h)
 
@@ -26,6 +27,13 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
 3. `bash teste/checar.sh monitor8dez "HH:MM BRT"` e `python3 teste/conferir_api.py monitor8dez <data do dia, AAAA-MM-DD, horário de Brasília>`.
 4. Responder em poucas linhas, em português: ciclos, votações novas, mudanças no placar, erros, buracos, sessões.
    Mudança só de presença (NCom, P-NRV, AP) fica registrada, sem alerta.
+
+## Quando o vigia TODAS acordar (listas sem texto)
+
+1. `python3 teste/listas_gerais.py` e publicar `listas_votacoes.html` com Artifact no mesmo file_path (URL da tabela).
+2. Commit e push; avisar no chat em uma linha: matéria, o que foi votado, placar e se a lista confere.
+3. Religar o vigia TODAS. Na checagem de hora em hora, ele é reiniciado junto com os outros, e a página é gerada de novo
+   se o monitor registrou votação nova fora das duas matérias.
 
 ## Quando o vigia acordar com votação da matéria
 

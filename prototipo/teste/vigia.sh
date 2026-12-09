@@ -5,12 +5,16 @@
 # uso: teste/vigia.sh <pasta> <matéria>
 #   Câmara: prefixo do id da votação        ex.: teste/vigia.sh monitor2dez 2562481-
 #   Senado: identificação da matéria        ex.: teste/vigia.sh monitor8dez "PL 2720/2023"
+#   TODAS: qualquer votação nominal nova fora da PEC 32/2015 e do PL 2720/2023 (só pelo estado do monitor)
 E=/home/user/Teste-Molina/prototipo/saida/$1/estado.json; P=$2
 if [[ "$P" == */* ]]; then CASA=senado; else CASA=camara; fi
 conta() { python3 - "$E" "$P" "$CASA" <<'PY' 2>/dev/null || echo 0
 import json, sys
 e, p, casa = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
-if casa == "senado":
+if p == "TODAS":  # qualquer votação fora das matérias com textos próprios
+    print(sum(1 for k in e["votos"] if not k.split(":", 1)[1].startswith("1228863-")
+              and e["meta"].get(k, {}).get("materia") != "PL 2720/2023"))
+elif casa == "senado":
     print(sum(1 for k, m in e["meta"].items() if k.startswith("Senado:") and m.get("materia") == p))
 else:
     print(sum(1 for k in e["votos"] if k.split(":", 1)[1].startswith(p)))
@@ -27,9 +31,9 @@ else:
     print(sum(1 for v in c.camara_listar(d, c.Cronometro()) if str(v["id"]).startswith(p)))
 PY
 }
-base=$(conta); lbase=$(lista); k=0
+base=$(conta); if [ "$P" = TODAS ]; then lbase=-1; else lbase=$(lista); fi; k=0
 while true; do
   n=$(conta); if [ "$n" -gt "$base" ]; then echo "NOVA VOTACAO NOMINAL da matéria $P: $base -> $n"; exit 0; fi
-  k=$((k+1)); if [ $((k % 4)) -eq 0 ]; then l=$(lista); if [ "$lbase" -ge 0 ] && [ "$l" -gt "$lbase" ]; then echo "NOVA VOTACAO (listagem) da matéria $P: $lbase -> $l"; exit 0; fi; [ "$lbase" -lt 0 ] && lbase=$l; fi
+  k=$((k+1)); if [ "$P" != TODAS ] && [ $((k % 4)) -eq 0 ]; then l=$(lista); if [ "$lbase" -ge 0 ] && [ "$l" -gt "$lbase" ]; then echo "NOVA VOTACAO (listagem) da matéria $P: $lbase -> $l"; exit 0; fi; [ "$lbase" -lt 0 ] && lbase=$l; fi
   sleep 15
 done
