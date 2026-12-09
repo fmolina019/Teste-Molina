@@ -1,0 +1,10 @@
+casa,etapa,url,status,segundos,bytes,tentativa
+camara,listagem,https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-11-10&dataFim=2026-11-11&itens=100&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro,200,0.824,52944,1
+camara,listagem,https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-11-10&dataFim=2026-11-11&itens=100&pagina=2&ordem=ASC&ordenarPor=dataHoraRegistro,200,0.82,43365,1
+senado,listagem_e_votos,https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2026-11-10&dataFim=2026-11-10&_t=1795546588254108211,200,0.911,18352,1
+camara,listagem,https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-11-10&dataFim=2026-11-11&itens=100&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro,200,0.844,52944,1
+camara,listagem,https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-11-10&dataFim=2026-11-11&itens=100&pagina=2&ordem=ASC&ordenarPor=dataHoraRegistro,200,0.845,43365,1
+senado,listagem_e_votos,https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2026-11-10&dataFim=2026-11-10&_t=1795546590858001190,200,0.844,18352,1
+camara,listagem,https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-11-10&dataFim=2026-11-11&itens=100&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro,200,0.821,52944,1
+camara,listagem,https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-11-10&dataFim=2026-11-11&itens=100&pagina=2&ordem=ASC&ordenarPor=dataHoraRegistro,200,0.802,43365,1
+senado,listagem_e_votos,https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2026-11-10&dataFim=2026-11-10&_t=1795546593327120118,200,0.862,18352,1
