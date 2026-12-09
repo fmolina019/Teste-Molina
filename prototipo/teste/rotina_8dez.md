@@ -1,6 +1,6 @@
-# Rotina do teste de 8 a 9/12/2026
+# Rotina do teste de 8 a 10/12/2026
 
-Janela: de 8/12, 7h, a 9/12, 7h (horário de Brasília). Pasta do monitor: `monitor8dez`.
+Janela: de 8/12, 7h, a 10/12, 7h (horário de Brasília; estendida em 24 horas a pedido da redação, prazo do monitor ajustado no estado). Pasta do monitor: `monitor8dez`.
 Comandos rodam em `/home/user/Teste-Molina/prototipo`.
 
 ## Matérias acompanhadas
@@ -23,7 +23,7 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
    das matérias, para não perdê-la na troca do vigia.
 2. `pkill -f "python3 monitor.py"; pkill -f "teste/vigia.sh"` e reiniciar monitor e vigias como no início
    (o prazo fica gravado no estado: não muda ao reiniciar).
-3. `bash teste/checar.sh monitor8dez "HH:MM BRT"` e `python3 teste/conferir_api.py monitor8dez 2026-12-08`.
+3. `bash teste/checar.sh monitor8dez "HH:MM BRT"` e `python3 teste/conferir_api.py monitor8dez <data do dia, AAAA-MM-DD, horário de Brasília>`.
 4. Responder em poucas linhas, em português: ciclos, votações novas, mudanças no placar, erros, buracos, sessões.
    Mudança só de presença (NCom, P-NRV, AP) fica registrada, sem alerta.
 
@@ -44,7 +44,7 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
    ao contexto e avisar no chat. Antes de publicar, conferir na descrição da votação se o plenário aprovou o substitutivo
    da comissão ou uma emenda aglutinativa e, se o texto mudou, ajustar os parágrafos de contexto sobre o conteúdo.
 
-## Fim (9/12, 7h02)
+## Fim (10/12, 7h02)
 
 Parar monitor e vigias sem reiniciar, rodar a checagem final, commit e push, apagar as tarefas agendadas do teste,
 e acrescentar a seção do teste ao relatório https://claude.ai/artifact/1gvaxgBfZvAApb7XdMwQhR (mesmo molde da seção do
