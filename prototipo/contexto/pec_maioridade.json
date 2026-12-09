@@ -11,11 +11,11 @@
  "texto_base": "auto",
  "proximo_passo_texto_base": "Deputados ainda vão analisar destaques que podem alterar o texto.",
  "incluir_destaques": false,
- "fonte_contexto": "Matéria do UOL 'Relator apresenta parecer pela redução da maioridade penal para 16 anos', enviada pela redação; autoria, apensadas e vigência do parecer (PRL 1 PEC03215) da API da Câmara; resultado da comissão especial (votação 1228863-246) da API da Câmara",
+ "fonte_contexto": "Matéria do UOL 'Relator apresenta parecer pela redução da maioridade penal para 16 anos', enviada pela redação; autoria, apensadas e vigência do parecer (PRL 1 PEC03215) da API da Câmara; resultado da comissão especial (votação 1228863-246) da API da Câmara; matéria do UOL 'Comissão especial da Câmara aprova redução da maioridade penal para 16 anos'",
  "paragrafos": [
   {
    "topico": "Proposta reduz a maioridade penal para 16 anos em todos os crimes.",
-   "texto": "A responsabilização a partir dos 16 anos para todos os crimes foi proposta pelo relator na comissão especial, deputado Mendonça Filho (PL-PE). Na comissão, o parecer foi aprovado por 22 votos a 7. A PEC original foi apresentada em 2015 pelo deputado Gonzaga Patriota e tramitou junto com outras duas propostas sobre o tema, de 2026."
+   "texto": "A responsabilização a partir dos 16 anos para todos os crimes foi proposta pelo relator na comissão especial, deputado Mendonça Filho (PL-PE). Na comissão, o parecer foi aprovado por 22 votos a 7; só as federações PT-PCdoB-PV e PSOL-Rede votaram contra. A PEC original foi apresentada em 2015 pelo deputado Gonzaga Patriota e tramitou junto com outras duas propostas sobre o tema, de 2026."
   },
   {
    "topico": "Adolescentes vão cumprir pena separados dos adultos.",
@@ -23,11 +23,11 @@
   },
   {
    "topico": "Condenados poderão ser considerados reincidentes.",
-   "texto": "Hoje, os atos infracionais praticados antes dos 18 anos não podem ser usados para caracterizar reincidência criminal na vida adulta. \"A prescrição dos crimes será regulada a partir da gravidade deles, nos termos do art. 109 do Código Penal, e não mais a partir de parâmetros socioeducativos\", diz o voto do relator."
+   "texto": "Pela legislação atual, menores de 18 anos não respondem criminalmente com base no Código Penal e estão sujeitos às medidas socioeducativas previstas no ECA (Estatuto da Criança e do Adolescente). Também não é possível usar os atos infracionais praticados antes dos 18 anos para caracterizar reincidência criminal na vida adulta. \"A prescrição dos crimes será regulada a partir da gravidade deles, nos termos do art. 109 do Código Penal, e não mais a partir de parâmetros socioeducativos\", diz o voto do relator."
   },
   {
    "topico": "Mudança depende de uma lei.",
-   "texto": "Pelo parecer do relator, a nova idade só passa a valer quando entrar em vigor uma lei que regulamente a mudança, que o Congresso terá 180 dias para votar. Até lá, adolescentes de 16 e 17 anos continuam sujeitos ao ECA (Estatuto da Criança e do Adolescente)."
+   "texto": "Pelo parecer do relator, a nova idade só passa a valer quando entrar em vigor uma lei que regulamente a mudança, que o Congresso terá 180 dias para votar. Até lá, adolescentes de 16 e 17 anos continuam sujeitos ao ECA. A União e os estados devem adaptar o sistema de justiça e o sistema penal, e podem aproveitar órgãos, pessoal e estrutura hoje destinados ao atendimento socioeducativo."
   },
   {
    "topico": "Relator fala em \"percepção de impunidade\".",
@@ -40,6 +40,10 @@
   {
    "topico": "Relator cobrou \"coerência\" de Lula.",
    "texto": "Em entrevista ao UOL, Mendonça Filho cobrou que Lula mantenha a \"coerência\" e atue junto à bancada do PT para viabilizar a aprovação da PEC. Segundo ele, caso o presidente recue do apoio, haverá um \"estelionato\"."
+  },
+  {
+   "topico": "PT tentou um acordo alternativo.",
+   "texto": "Deputados petistas queriam propor, em vez da redução da maioridade, o aumento do período de internação de adolescentes. A negociação não prosperou, e o partido também não conseguiu adiar a votação na comissão."
   },
   {
    "topico": "Redução ficou fora da PEC da Segurança.",
