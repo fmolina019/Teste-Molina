@@ -108,3 +108,8 @@ erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=71&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (<urlopen error [Errno 104] Connection reset by peer>)
 SESSAO camara=prevista senado=em andamento
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-04&dataFim=2026-12-11&itens=81&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+SESSAO camara=prevista senado=em andamento
+SESSAO camara=erro senado=em andamento
+SESSAO camara=prevista senado=em andamento
+NOVA SenadoMapa:7128 PL 6155/2026 atraso=s votos=81
+SESSAO camara=prevista senado=encerrada
