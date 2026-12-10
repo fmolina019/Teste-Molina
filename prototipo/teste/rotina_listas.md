@@ -63,6 +63,12 @@ porque saiu votação nova.
   a prévia do "Mapa de Votação Nominal" do Senado (`mapa_senado.py`), que sai antes. Na página, a prévia
   aparece marcada como "PRÉVIA pelo mapa de votação do Senado". Quando os nomes saem na API, de 35 min
   a 1 h depois, o vigia acorda de novo e a página troca a prévia pela lista oficial: é só publicar.
+  Na rodada em que a lista oficial de uma votação com prévia entrar, comparar em
+  `saida/monitorlistas/aparicoes.csv` o `visto_em_utc` da linha `SenadoMapa` com o da linha `Senado`
+  do mesmo id (um `grep` de uma linha, dentro da chamada do ciclo) e dizer na resposta ao usuário
+  quantos minutos a prévia saiu antes (ex.: "7130: prévia 42 min antes da API"). Isso é só para o
+  usuário: nunca pôr essa comparação na página, que é pública. Se a prévia foi pega só num reinício
+  do monitor, avisar que o tempo não vale como medida.
 - **Câmara:** a lista sai de 25 s a 7 min depois do registro da votação.
 - **Erros de conexão nas APIs** (503, 504, "Connection reset"): o próximo ciclo do monitor recupera.
   Só mencionar se houver mais de 20 erros numa hora.
