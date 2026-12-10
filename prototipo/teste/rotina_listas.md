@@ -18,14 +18,17 @@ Ficam fora a PEC 32/2015 e o PL 2720/2023, que têm páginas próprias em outra 
   3. o vigia;
   4. a resposta.
 - Não ler arquivos grandes, não abrir o HTML da página, não usar subagentes, não pesquisar na web.
+- Não consultar dados de outros testes (pastas `dados_monitor*` e outras): a fonte desta rotina é só o ciclo.
 - Respostas de uma a três linhas, em português: o que mudou na página e qualquer falha.
 - Não mexer no código, salvo se uma falha impedir a publicação por mais de uma rodada.
   Nesse caso, a correção deve ser a menor possível, com commit.
 
 ## Primeira rodada (só uma vez)
 
-1. Usar o branch próprio: `git checkout -B claude/listas-votacoes`
+1. Usar o branch próprio: `git checkout -B claude/listas-votacoes-2`
 2. Ler a página uma vez: Artifact com `action: "read"` e a URL acima (sem isso a publicação é recusada).
+   Neste momento ela é uma versão mínima, com poucas linhas, deixada de propósito para essa leitura ser barata.
+   Nunca mais ler a página: as publicações seguintes saem direto do arquivo.
 3. Fazer a rodada normal abaixo.
 
 ## Rodada normal
