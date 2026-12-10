@@ -302,7 +302,7 @@ def senado(data: str) -> list[dict]:
             sigla = siglas.get(k) or siglas.get(sem_acento(ALIAS_SENADO.get(k, "")))
             # Governo, Oposição, Maioria, Minoria e Bancada Feminina não são partidos: ficam só em
             # orientacoes_brutas
-            if sigla:
+            if sigla and ol.get("voto"):
                 orientacoes[sigla] = ol["voto"].capitalize()
 
         oficial = {}
