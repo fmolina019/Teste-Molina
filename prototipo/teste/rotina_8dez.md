@@ -1,6 +1,15 @@
-# Rotina do teste de 8 a 10/12/2026
+# Rotina do teste de 8 a 11/12/2026
 
-Janela: de 8/12, 7h, a 10/12, 7h (horário de Brasília; estendida em 24 horas a pedido da redação, prazo do monitor ajustado no estado). Pasta do monitor: `monitor8dez`.
+Janela: de 8/12, 7h, a 10/12, 7h (horário de Brasília; estendida em 24 horas a pedido da redação). Pasta do monitor: `monitor8dez`.
+
+Extensão pedida pela redação em 9/12, 22h40:
+- Listas (vigia `TODAS`): votações nominais até o fim das sessões de 9/12 da Câmara e do Senado; entram no relatório.
+- Mudança de votos nas APIs: monitor conferindo até 10/12, 7h (fim do teste atual).
+- PL 2720/2023: monitor e vigia por mais 24 horas, até 11/12, 7h. O prazo do monitor no estado passou a 11/12, 7h (1796983200).
+- PEC 32/2015: sem vigia a partir do fim do teste atual (10/12, 7h02), porque não está na pauta de 10/12. O monitor segue
+  rodando (padrão) e, enquanto a Câmara estiver em sessão em 10/12, a checagem de hora em hora confere no estado e na
+  listagem da Câmara se apareceu votação com id `1228863-`. Se aparecer: avisar no chat e, se for o mérito do segundo turno,
+  seguir "Quando o vigia acordar com votação da matéria".
 Comandos rodam em `/home/user/Teste-Molina/prototipo`.
 
 ## Matérias acompanhadas
@@ -52,10 +61,21 @@ Comandos rodam em `/home/user/Teste-Molina/prototipo`.
    ao contexto e avisar no chat. Antes de publicar, conferir na descrição da votação se o plenário aprovou o substitutivo
    da comissão ou uma emenda aglutinativa e, se o texto mudou, ajustar os parágrafos de contexto sobre o conteúdo.
 
-## Fim (10/12, 7h02)
+## Fim parcial (10/12, 7h02)
 
-Parar monitor e vigias sem reiniciar, rodar a checagem final, commit e push, apagar as tarefas agendadas do teste,
-e acrescentar a seção do teste ao relatório https://claude.ai/artifact/1gvaxgBfZvAApb7XdMwQhR (mesmo molde da seção do
+Desligar os vigias da PEC 32/2015 e TODAS, rodar a checagem final das listas (`python3 teste/listas_gerais.py`, publicar
+se mudou), commit e push, e acrescentar a seção do teste ao relatório (veja abaixo), com as votações nominais das sessões
+de 9/12 que entraram na página de listas. Monitor e vigia do PL 2720/2023 continuam até 11/12, 7h.
+
+## De 10/12, 8h02, a 11/12, 6h02 (checagem de hora em hora)
+
+Reiniciar o monitor e só o vigia `"PL 2720/2023"`. `checar.sh` e `conferir_api.py` com a data do dia em Brasília.
+Enquanto a Câmara estiver em sessão, conferir se surgiu votação da PEC 32/2015 (id `1228863-`), como descrito no alto.
+
+## Fim (11/12, 7h02)
+
+Parar monitor e vigia sem reiniciar, rodar a checagem final, commit e push, apagar as tarefas agendadas do teste,
+e completar a seção do teste no relatório https://claude.ai/artifact/1gvaxgBfZvAApb7XdMwQhR (mesmo molde da seção do
 PL 4675/2025: resultado e linha do tempo, monitor, falhas e correções, textos) e ajustar o Resumo.
 
 Depois do teste: corrigir a regra do suplente em `listas.py` (quem votou fora da relação de deputados tira da lista um
