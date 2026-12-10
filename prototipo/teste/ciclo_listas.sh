@@ -28,13 +28,15 @@ D = f"saida/{sys.argv[1]}/"
 if not os.path.exists(D + "ciclos.csv"):
     print("monitor ainda sem ciclos"); sys.exit()
 r = list(csv.DictReader(open(D + "ciclos.csv")))
+if not r:
+    print("monitor ainda sem ciclos"); sys.exit()
 lim = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1)
 h = [x for x in r if dt.datetime.fromisoformat(x["inicio_utc"]) >= lim]
 ts = [dt.datetime.fromisoformat(x["inicio_utc"]) for x in r]
 bur = [(a.strftime("%H:%M"), round((b - a).total_seconds() / 60)) for a, b in zip(ts, ts[1:])
        if b >= lim and (b - a).total_seconds() > 120]
 e = json.load(open(D + "estado.json"))
-s = list(csv.DictReader(open(D + "sessoes.csv")))[-1] if os.path.exists(D + "sessoes.csv") else {}
+s = (list(csv.DictReader(open(D + "sessoes.csv"))) or [{}])[-1] if os.path.exists(D + "sessoes.csv") else {}
 print(f"monitor: {len(r)} ciclos ({len(h)} na última hora), erros na hora {sum(int(x['erros']) for x in h)},"
       f" buracos {bur}, {len(e['votos'])} votações no estado")
 print(f"sessão: Câmara {s.get('camara_detalhe', '?')} | Senado {s.get('senado_detalhe', '?')}")
