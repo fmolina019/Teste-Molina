@@ -34,7 +34,8 @@ else:
     print(sum(1 for v in c.camara_listar(d, c.Cronometro()) if str(v["id"]).startswith(p)))
 PY
 }
-base=$(conta); if [ "$P" = TODAS ] || [ "$P" = TUDO ]; then lbase=-1; else lbase=$(lista); fi; k=0
+B=/home/user/Teste-Molina/prototipo/saida/$1/base_vigia
+if [ "$P" = TUDO ] && [ -s "$B" ]; then base=$(cat "$B"); rm -f "$B"; else base=$(conta); fi; if [ "$P" = TODAS ] || [ "$P" = TUDO ]; then lbase=-1; else lbase=$(lista); fi; k=0
 while true; do
   n=$(conta); if [ "$n" -gt "$base" ]; then echo "NOVA VOTACAO NOMINAL da matéria $P: $base -> $n"; exit 0; fi
   k=$((k+1)); if [ "$P" != TODAS ] && [ "$P" != TUDO ] && [ $((k % 4)) -eq 0 ]; then l=$(lista); if [ "$lbase" -ge 0 ] && [ "$l" -gt "$lbase" ]; then echo "NOVA VOTACAO (listagem) da matéria $P: $lbase -> $l"; exit 0; fi; [ "$lbase" -lt 0 ] && lbase=$l; fi
