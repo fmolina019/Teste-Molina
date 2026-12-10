@@ -4,7 +4,7 @@
 
 Manter a página https://claude.ai/artifact/EnUad8DHTrnrUU3xKnNBSn com as listas nominais
 (geral e por partido) de toda votação nominal aberta do plenário da Câmara e do Senado,
-publicada assim que a lista oficial sai na API, até o fim das sessões de 19/12/2026
+publicada assim que a lista oficial sai na API, até o fim das sessões que avançarem pela madrugada de 19/12/2026
 (horário de Brasília). A redação do UOL usa a página para montar matérias. Não há texto:
 só listas conferidas com o placar.
 
@@ -79,13 +79,14 @@ porque saiu votação nova.
 
 ## Fim
 
-Na rodada de 19/12 em que as duas Casas estiverem sem sessão em andamento depois das 18h, ou quando
-o ciclo imprimir `FIM`:
+Na madrugada de 19/12 (sábado; rodadas avulsas às 0h07, 1h07 e 2h07, horário de Brasília), na primeira
+rodada em que as duas Casas estiverem sem sessão em andamento, ou quando o ciclo imprimir `FIM`:
 
 1. Rodar o ciclo uma última vez e publicar se aparecer PUBLICAR.
 2. Encerrar o monitor: `pkill -f "monitor.py .*monitorlistas"`. Não relançar o vigia.
-3. Apagar a tarefa agendada desta sessão (delete_trigger; o id está em list_triggers, nome "Listas de votação").
+3. Apagar a tarefa agendada desta sessão (delete_trigger; o id está em list_triggers, nome "Listas de votação")
+   e as rodadas avulsas de 19/12 que ainda não dispararam (nomes "Listas 19/12 ...").
 4. Responder com o total de votações da página e o link.
 
-Se às 23h07 de 19/12 alguma sessão ainda estiver em andamento, agendar com send_later uma nova
+Se às 2h07 de 19/12 alguma sessão ainda estiver em andamento, agendar com send_later uma nova
 rodada para daqui a 60 min, e repetir até a sessão acabar.
