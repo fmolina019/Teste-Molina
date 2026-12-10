@@ -94,3 +94,8 @@ SESSAO camara=prevista senado=em andamento
 SESSAO camara=erro senado=em andamento
 SESSAO camara=prevista senado=em andamento
 SESSAO camara=prevista senado=em andamento
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2164910-94/votos (<urlopen error [Errno 104] Connection reset by peer>)
+SESSAO camara=prevista senado=prevista
+NOVA Senado:7126 PEC 26/2026 atraso=s votos=81
+NOVA Senado:7127 PEC 26/2026 atraso=s votos=81
+SESSAO camara=prevista senado=prevista
