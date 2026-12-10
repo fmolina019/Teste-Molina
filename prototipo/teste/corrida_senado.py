@@ -1,0 +1,140 @@
+"""Compara, numa votação nominal do Senado, quando a lista aparece em cada fonte.
+
+Fontes, consultadas a cada --intervalo segundos:
+  api     /dadosabertos/votacao: votação listada (com ou sem nomes) e votação com nomes
+  pdf     /dadosabertos/processo/{id}: informe legislativo com documento "Lista de votação"
+  site    página da matéria em www25.senado.leg.br (seção de votações)
+
+As matérias vêm da agenda do plenário do dia (Brasília). Cada primeira aparição vai para
+saida/corrida_senado_<data>.csv com a hora em UTC. Nos PDFs, grava também o início e o
+término da votação impressos no documento (hora oficial do painel).
+
+Uso: python3 teste/corrida_senado.py [--data AAAA-MM-DD] [--intervalo 20] [--horas 14]
+"""
+import argparse, csv, datetime as dt, json, os, re, subprocess, sys, tempfile, time, urllib.request
+
+BRT = dt.timezone(dt.timedelta(hours=-3))
+DA = "https://legis.senado.leg.br/dadosabertos"
+
+
+def get(url, accept="application/json", tentativas=3):
+    for i in range(tentativas):
+        try:
+            req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "monitor-votacoes"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            err = e
+            time.sleep(2 + 3 * i)
+    raise err
+
+
+def agora():
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def materias_da_agenda(data):
+    """Códigos de matéria e id de processo da agenda do plenário do dia."""
+    raw = json.loads(get(f"{DA}/plenario/agenda/dia/{data.replace('-', '')}.json"))
+    cods = set(re.findall(r'"CodigoMateria"\s*:\s*"?(\d+)', json.dumps(raw)))
+    out = {}
+    for c in cods:
+        try:
+            p = json.loads(get(f"{DA}/processo?codigoMateria={c}"))
+            if p:
+                out[c] = (p[0]["id"], p[0].get("identificacao", c))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def pdf_horas(url):
+    """Início e término da votação impressos no PDF da lista."""
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+            f.write(get(url, accept="*/*"))
+            f.flush()
+            txt = subprocess.run(["pdftotext", "-l", "1", f.name, "-"], capture_output=True, text=True).stdout
+        ini = re.search(r"In[ií]cio Vota[cç][aã]o\s*([\d/]+ [\d:]+)", txt)
+        fim = re.search(r"T[ée]rmino Vota[cç][aã]o\s*([\d/]+ [\d:]+)", txt)
+        return (ini.group(1) if ini else ""), (fim.group(1) if fim else "")
+    except Exception:  # noqa: BLE001
+        return "", ""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=dt.datetime.now(BRT).date().isoformat())
+    ap.add_argument("--intervalo", type=int, default=20)
+    ap.add_argument("--horas", type=float, default=14)
+    a = ap.parse_args()
+
+    base = os.path.join(os.path.dirname(__file__), "..", "saida")
+    os.makedirs(base, exist_ok=True)
+    caminho = os.path.join(base, f"corrida_senado_{a.data}.csv")
+    novo = not os.path.exists(caminho)
+    arq = open(caminho, "a", newline="")
+    w = csv.writer(arq)
+    if novo:
+        w.writerow(["visto_utc", "fonte", "evento", "chave", "materia", "detalhe"])
+    vistos = set()
+    if not novo:
+        with open(caminho) as f:
+            for r in csv.DictReader(f):
+                vistos.add((r["fonte"], r["evento"], r["chave"]))
+
+    def marca(fonte, evento, chave, materia="", detalhe=""):
+        if (fonte, evento, chave) in vistos:
+            return
+        vistos.add((fonte, evento, chave))
+        w.writerow([agora(), fonte, evento, chave, materia, detalhe])
+        arq.flush()
+        print(agora(), fonte, evento, chave, materia, detalhe, flush=True)
+
+    materias, t_agenda = {}, 0
+    fim = time.time() + a.horas * 3600
+    while time.time() < fim:
+        t0 = time.time()
+        if t0 - t_agenda > 900:
+            try:
+                materias.update(materias_da_agenda(a.data))
+            except Exception as e:  # noqa: BLE001
+                print("erro agenda:", e, file=sys.stderr, flush=True)
+            t_agenda = t0
+        # api
+        try:
+            url = f"{DA}/votacao?dataInicio={a.data}&dataFim={a.data}&_t={time.time_ns()}"
+            for v in json.loads(get(url)):
+                k = str(v.get("codigoSessaoVotacao"))
+                m = v.get("identificacao", "")
+                marca("api", "listada", k, m, (v.get("descricaoVotacao") or "")[:90])
+                if v.get("votos"):
+                    marca("api", "nomes", k, m, f"{len(v['votos'])} votos")
+        except Exception as e:  # noqa: BLE001
+            print("erro api:", e, file=sys.stderr, flush=True)
+        # pdf no processo e site
+        for cod, (pid, ident) in list(materias.items()):
+            try:
+                p = json.loads(get(f"{DA}/processo/{pid}"))
+                for au in p.get("autuacoes", []):
+                    for inf in au.get("informesLegislativos", []):
+                        for d in inf.get("documentosAssociados", []):
+                            if "lista de vota" in (d.get("descricao") or "").lower():
+                                if ("pdf", "lista", d.get("url")) not in vistos:
+                                    ini, ter = pdf_horas(d["url"])
+                                    marca("pdf", "lista", d.get("url"), ident,
+                                          f"{d.get('descricao')} | painel {ini} a {ter} | informe {inf.get('data')}")
+            except Exception as e:  # noqa: BLE001
+                print("erro processo:", cod, e, file=sys.stderr, flush=True)
+            try:
+                html = get(f"https://www25.senado.leg.br/web/atividade/materias/-/materia/{cod}/votacoes?_t={time.time_ns()}",
+                           accept="text/html").decode("utf-8", "replace")
+                for k in set(re.findall(r"votacao_(\d+)", html)):
+                    marca("site", "votacao", k, ident)
+            except Exception as e:  # noqa: BLE001
+                print("erro site:", cod, e, file=sys.stderr, flush=True)
+        time.sleep(max(1, a.intervalo - (time.time() - t0)))
+
+
+if __name__ == "__main__":
+    main()
