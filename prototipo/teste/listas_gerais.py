@@ -49,8 +49,14 @@ def votacoes():
                 print(f"aviso: {f.__name__} {d}: {e}", file=sys.stderr)
         d += dt.timedelta(days=1)
     vs = [v for v in out if str(v["pauta"].get("id_proposicao")) not in EXCLUIR and not v.get("secreta")
-          and INICIO <= (v["pauta"].get("encerrada_em") or "")[:16] < FIM and v.get("lista_nominal")]
-    return sorted(vs, key=lambda v: v["pauta"].get("encerrada_em") or "", reverse=True)
+          and INICIO <= quando(v)[:16] < FIM and v.get("lista_nominal")]
+    return sorted(vs, key=quando, reverse=True)
+
+
+def quando(v):
+    """Fim da votação; no Senado, antes da orientação de bancada sair, vale o dia da sessão."""
+    p = v["pauta"]
+    return p.get("encerrada_em") or (f"{p['data_sessao']}T23:59" if p.get("data_sessao") else "")
 
 
 def lista_geral(v):
@@ -96,13 +102,16 @@ def cartao(k, v):
     pl = T.placar(v)
     placar = f"Sim: {pl['Sim']}; Não: {pl['Não']}" + (f"; Abstenção: {pl['Abstenção']}" if pl["Abstenção"] else "") + \
              (f"; Obstrução: {pl['Obstrução']}" if pl["Obstrução"] else "")
-    hora = (p.get("encerrada_em") or "")[:16].replace("T", " às ")
+    hora = (p.get("encerrada_em") or "")[:16].replace("T", " às ") or f"{p.get('data_sessao') or ''}, horário a confirmar"
     ori = []
     for o in v.get("orientacoes_brutas", []):
         quem, x = o.get("lideranca") or o.get("partido"), o.get("orientacao") or o.get("voto")
         if quem and x:
             ori.append(f"{quem}: {x.capitalize()}")
     conf = "lista confere com o placar" if v["validacao"].get("ok") else "LISTA NÃO FECHA COM O PLACAR: revisar"
+    if p.get("fonte") == "mapa":
+        conf = ("PRÉVIA pelo mapa de votação do Senado, " + ("confere com o placar" if v["validacao"].get("ok")
+                else "NÃO FECHA COM O PLACAR: revisar") + "; a lista oficial da API substitui esta assim que sair")
     return f"""<section class="vot">
 <h2>{esc(p['materia'] or 'Sem matéria')} <small>{'Câmara' if camara else 'Senado'} · {esc(hora)} · votação {esc(str(p['id_votacao']))}</small></h2>
 <p class="nota">{esc((p.get('ementa') or '')[:400])}</p>

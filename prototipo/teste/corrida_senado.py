@@ -5,6 +5,8 @@ Fontes, consultadas a cada --intervalo segundos:
   pdf     /dadosabertos/processo/{id}: informe legislativo com documento "Lista de votação"
   site    página da matéria em www25.senado.leg.br (seção de votações)
   encontro /dadosabertos/plenario/encontro/{sessão}/resultado: placar (sem nomes) lançado no e-Plenário
+  mapa    /parlam-servicosweb/.../mapa-votacao/materia/{matéria}/votacao/{código}: PDF gerado na hora,
+          tentado para cada matéria da agenda com os próximos códigos de votação (último conhecido + 1 a 3)
 
 As matérias vêm da agenda do plenário do dia (Brasília). Cada primeira aparição vai para
 saida/corrida_senado_<data>.csv com a hora em UTC. Nos PDFs, grava também o início e o
@@ -12,7 +14,7 @@ término da votação impressos no documento (hora oficial do painel).
 
 Uso: python3 teste/corrida_senado.py [--data AAAA-MM-DD] [--intervalo 20] [--horas 14]
 """
-import argparse, csv, datetime as dt, json, os, re, subprocess, sys, tempfile, time, urllib.request
+import argparse, csv, datetime as dt, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 BRT = dt.timezone(dt.timedelta(hours=-3))
 DA = "https://legis.senado.leg.br/dadosabertos"
@@ -54,6 +56,31 @@ def sessoes_da_agenda(data):
     return set(re.findall(r'"CodigoSessao"\s*:\s*"?(\d+)', raw))
 
 
+MAPA = "https://legis.senado.leg.br/parlam-servicosweb/api/v1/relatorios/mapa-votacao/materia/{m}/votacao/{v}/ordenacao/nome"
+
+
+def ultimo_codigo():
+    ini = (dt.datetime.now(BRT).date() - dt.timedelta(days=60)).isoformat()
+    fim = dt.datetime.now(BRT).date().isoformat()
+    vs = json.loads(get(f"{DA}/votacao?dataInicio={ini}&dataFim={fim}&_t={time.time_ns()}"))
+    return max(int(v["codigoSessaoVotacao"]) for v in vs)
+
+
+def mapa(m, v):
+    """Nº de votos no mapa de votação (PDF gerado na hora), ou None se ainda não existe."""
+    req = urllib.request.Request(MAPA.format(m=m, v=v), headers={"User-Agent": "monitor-votacoes"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            dados = r.read()
+    except urllib.error.HTTPError:
+        return None
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(dados)
+        f.flush()
+        txt = subprocess.run(["pdftotext", f.name, "-"], capture_output=True, text=True).stdout
+    return len(re.findall(r"^(Sim|Não|Abstenção)$", txt, re.M)), txt
+
+
 def pdf_horas(url):
     """Início e término da votação impressos no PDF da lista."""
     try:
@@ -75,9 +102,9 @@ def main():
     ap.add_argument("--horas", type=float, default=14)
     a = ap.parse_args()
 
-    base = os.path.join(os.path.dirname(__file__), "..", "saida")
-    os.makedirs(base, exist_ok=True)
-    caminho = os.path.join(base, f"corrida_senado_{a.data}.csv")
+    base_dir = os.path.join(os.path.dirname(__file__), "..", "saida")
+    os.makedirs(base_dir, exist_ok=True)
+    caminho = os.path.join(base_dir, f"corrida_senado_{a.data}.csv")
     novo = not os.path.exists(caminho)
     arq = open(caminho, "a", newline="")
     w = csv.writer(arq)
@@ -97,7 +124,7 @@ def main():
         arq.flush()
         print(agora(), fonte, evento, chave, materia, detalhe, flush=True)
 
-    materias, sessoes, t_agenda = {}, set(), 0
+    materias, sessoes, t_agenda, base = {}, set(), 0, None
     fim = time.time() + a.horas * 3600
     while time.time() < fim:
         t0 = time.time()
@@ -105,6 +132,7 @@ def main():
             try:
                 materias.update(materias_da_agenda(a.data))
                 sessoes |= sessoes_da_agenda(a.data)
+                base = ultimo_codigo()
             except Exception as e:  # noqa: BLE001
                 print("erro agenda:", e, file=sys.stderr, flush=True)
             t_agenda = t0
@@ -119,6 +147,23 @@ def main():
                     marca("api", "nomes", k, m, f"{len(v['votos'])} votos")
         except Exception as e:  # noqa: BLE001
             print("erro api:", e, file=sys.stderr, flush=True)
+        # mapa de votação, adivinhando os próximos códigos
+        if base:
+            for cod in list(materias):
+                for v in range(base + 1, base + 4):
+                    if ("mapa", "votos", f"{cod}/{v}") in vistos:
+                        continue
+                    try:
+                        r = mapa(cod, v)
+                        if r:
+                            n, txt = r
+                            marca("mapa", "existe", f"{cod}/{v}", materias[cod][1], f"{n} votos")
+                            if n:
+                                marca("mapa", "votos", f"{cod}/{v}", materias[cod][1], f"{n} votos")
+                                d = os.path.join(base_dir, f"mapa_{cod}_{v}_{int(time.time())}.txt")
+                                open(d, "w").write(txt)
+                    except Exception as e:  # noqa: BLE001
+                        print("erro mapa:", cod, v, e, file=sys.stderr, flush=True)
         # placar no e-Plenário (encontro)
         for cs in list(sessoes):
             try:

@@ -26,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import coletor as c
+import mapa_senado
 
 BRT = dt.timezone(dt.timedelta(hours=-3))
 DIR = c.SAIDA / "monitor23h"
@@ -203,7 +204,20 @@ def main():
         # Senado
         try:
             for v in senado(ini, fim):
-                if not v.get("votos"):  # votação já listada, mas nomes ainda não publicados: espera o próximo ciclo
+                if not v.get("votos"):  # votação já listada, mas nomes ainda não publicados na API
+                    # prévia pelo mapa de votação do Senado, que sai antes; a lista da API entra depois
+                    # como "Senado:<código>", e a página troca a prévia pela oficial
+                    chave_mapa = f"SenadoMapa:{v['codigoSessaoVotacao']}"
+                    if v.get("votacaoSecreta") != "S" and chave_mapa not in est["votos"] and v.get("codigoMateria"):
+                        try:
+                            mv = mapa_senado.votos(v["codigoMateria"], v["codigoSessaoVotacao"])
+                        except Exception as e:
+                            mv = None
+                            print("erro mapa senado:", e, file=sys.stderr)
+                        if mv:
+                            registrar("SenadoMapa", str(v["codigoSessaoVotacao"]), v.get("identificacao") or "",
+                                      {f"|{x['nome']}": x["voto"] for x in mv},
+                                      {"data": v.get("dataSessao"), "descricao": v.get("descricaoVotacao")}, inicial)
                     continue
                 votos = {f"{x['codigoParlamentar']}|{x['nomeParlamentar']}": x.get("siglaVotoParlamentar")
                          for x in v["votos"]}
