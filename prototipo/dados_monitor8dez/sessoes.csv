@@ -90,3 +90,11 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-10T19:40:42+00:00,erro,em andamento,falhou: https://dadosabertos.camara.leg.br/api/v2/eventos?idOrgao=180&dataInicio=2026-12-10&dataFim=,608446 10:00 Em andamento
 2026-12-10T19:40:59+00:00,prevista,em andamento,85715 2026-12-10T16:00 Convocada,608446 10:00 Em andamento
 2026-12-10T20:04:35+00:00,prevista,encerrada,85715 2026-12-10T16:00 Convocada,608446 10:00 Encerrada
+2026-12-10T20:48:55+00:00,em andamento,encerrada,85715 2026-12-10T17:42 Em Andamento,608446 10:00 Encerrada
+2026-12-10T20:49:43+00:00,prevista,encerrada,85715 2026-12-10T16:00 Convocada,608446 10:00 Encerrada
+2026-12-10T20:50:13+00:00,em andamento,encerrada,85715 2026-12-10T17:42 Em Andamento,608446 10:00 Encerrada
+2026-12-10T20:50:43+00:00,prevista,encerrada,85715 2026-12-10T16:00 Convocada,608446 10:00 Encerrada
+2026-12-10T20:52:13+00:00,em andamento,encerrada,85715 2026-12-10T17:42 Em Andamento,608446 10:00 Encerrada
+2026-12-10T20:53:13+00:00,prevista,encerrada,85715 2026-12-10T16:00 Convocada,608446 10:00 Encerrada
+2026-12-10T20:53:45+00:00,em andamento,encerrada,85715 2026-12-10T17:42 Em Andamento,608446 10:00 Encerrada
+2026-12-10T21:02:45+00:00,em andamento,encerrada,85715 2026-12-10T17:42 Em Andamento,608446 10:00 Encerrada

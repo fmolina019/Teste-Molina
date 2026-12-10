@@ -113,3 +113,12 @@ SESSAO camara=erro senado=em andamento
 SESSAO camara=prevista senado=em andamento
 NOVA SenadoMapa:7128 PL 6155/2026 atraso=s votos=81
 SESSAO camara=prevista senado=encerrada
+NOVA Senado:7128 PL 6155/2026 atraso=s votos=81
+SESSAO camara=em andamento senado=encerrada
+SESSAO camara=prevista senado=encerrada
+SESSAO camara=em andamento senado=encerrada
+SESSAO camara=prevista senado=encerrada
+SESSAO camara=em andamento senado=encerrada
+SESSAO camara=prevista senado=encerrada
+SESSAO camara=em andamento senado=encerrada
+SESSAO camara=em andamento senado=encerrada
