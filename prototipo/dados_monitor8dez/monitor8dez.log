@@ -106,3 +106,5 @@ erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2661740-5/votos (<urlopen error [Errno 104] Connection reset by peer>)
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=51&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=71&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (<urlopen error [Errno 104] Connection reset by peer>)
+SESSAO camara=prevista senado=em andamento
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-04&dataFim=2026-12-11&itens=81&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
