@@ -79,3 +79,6 @@ erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2476625-
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-06&dataFim=2026-12-11&itens=94&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (<urlopen error [Errno 104] Connection reset by peer>)
+erro senado: falhou: https://legis.senado.leg.br/dadosabertos/votacao?dataInicio=2026-12-10&dataFim=2026-12-10&_t=1796901861272760908 (<urlopen error [Errno 104] Connection reset by peer>)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=94&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (<urlopen error [Errno 104] Connection reset by peer>)
