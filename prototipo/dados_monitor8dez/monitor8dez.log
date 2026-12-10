@@ -60,3 +60,6 @@ SESSAO camara=em andamento senado=em andamento
 SESSAO camara=em andamento senado=em andamento
 SESSAO camara=em andamento senado=em andamento
 NOVA Senado:7125 PEC 26/2026 atraso=s votos=81
+SESSAO camara=em andamento senado=em andamento
+NOVA Câmara:2662639-49  atraso=25s votos=486
+SESSAO camara=em andamento senado=em andamento
