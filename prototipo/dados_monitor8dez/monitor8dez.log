@@ -87,3 +87,7 @@ erro senado: falhou: https://legis.senado.leg.br/dadosabertos/votacao?dataInicio
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2476625-61/votos (<urlopen error [Errno 104] Connection reset by peer>)
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
+SESSAO camara=prevista senado=em andamento
+SESSAO camara=erro senado=em andamento
+SESSAO camara=prevista senado=em andamento
+SESSAO camara=prevista senado=em andamento
