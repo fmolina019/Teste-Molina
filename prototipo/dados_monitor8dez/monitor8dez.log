@@ -99,3 +99,10 @@ SESSAO camara=prevista senado=prevista
 NOVA Senado:7126 PEC 26/2026 atraso=s votos=81
 NOVA Senado:7127 PEC 26/2026 atraso=s votos=81
 SESSAO camara=prevista senado=prevista
+SESSAO camara=prevista senado=em andamento
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=65&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=66&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=90&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2661740-5/votos (<urlopen error [Errno 104] Connection reset by peer>)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=51&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-05&dataFim=2026-12-11&itens=71&pagina=1&ordem=ASC&ordenarPor=dataHoraRegistro (<urlopen error [Errno 104] Connection reset by peer>)
