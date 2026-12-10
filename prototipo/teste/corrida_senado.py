@@ -4,6 +4,7 @@ Fontes, consultadas a cada --intervalo segundos:
   api     /dadosabertos/votacao: votação listada (com ou sem nomes) e votação com nomes
   pdf     /dadosabertos/processo/{id}: informe legislativo com documento "Lista de votação"
   site    página da matéria em www25.senado.leg.br (seção de votações)
+  encontro /dadosabertos/plenario/encontro/{sessão}/resultado: placar (sem nomes) lançado no e-Plenário
 
 As matérias vêm da agenda do plenário do dia (Brasília). Cada primeira aparição vai para
 saida/corrida_senado_<data>.csv com a hora em UTC. Nos PDFs, grava também o início e o
@@ -46,6 +47,11 @@ def materias_da_agenda(data):
         except Exception:  # noqa: BLE001
             pass
     return out
+
+
+def sessoes_da_agenda(data):
+    raw = json.dumps(json.loads(get(f"{DA}/plenario/agenda/dia/{data.replace('-', '')}.json")))
+    return set(re.findall(r'"CodigoSessao"\s*:\s*"?(\d+)', raw))
 
 
 def pdf_horas(url):
@@ -91,13 +97,14 @@ def main():
         arq.flush()
         print(agora(), fonte, evento, chave, materia, detalhe, flush=True)
 
-    materias, t_agenda = {}, 0
+    materias, sessoes, t_agenda = {}, set(), 0
     fim = time.time() + a.horas * 3600
     while time.time() < fim:
         t0 = time.time()
         if t0 - t_agenda > 900:
             try:
                 materias.update(materias_da_agenda(a.data))
+                sessoes |= sessoes_da_agenda(a.data)
             except Exception as e:  # noqa: BLE001
                 print("erro agenda:", e, file=sys.stderr, flush=True)
             t_agenda = t0
@@ -112,6 +119,15 @@ def main():
                     marca("api", "nomes", k, m, f"{len(v['votos'])} votos")
         except Exception as e:  # noqa: BLE001
             print("erro api:", e, file=sys.stderr, flush=True)
+        # placar no e-Plenário (encontro)
+        for cs in list(sessoes):
+            try:
+                e = json.loads(get(f"{DA}/plenario/encontro/{cs}/resultado"))
+                for it in re.findall(r'\{"codItemResultado":"(\d+)"[^{}]*?"desItemResultado":"([^"]*)","indNominal":"S","qtdSim":"(\d+)","qtdNao":"(\d+)"', json.dumps(e, ensure_ascii=False, separators=(",", ":"))):
+                    if int(it[2]) + int(it[3]) > 0:
+                        marca("encontro", "placar", it[0], it[1], f"Sim {it[2]} Não {it[3]}")
+            except Exception as e:  # noqa: BLE001
+                print("erro encontro:", cs, e, file=sys.stderr, flush=True)
         # pdf no processo e site
         for cod, (pid, ident) in list(materias.items()):
             try:
