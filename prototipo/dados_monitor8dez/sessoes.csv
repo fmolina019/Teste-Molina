@@ -66,3 +66,7 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-10T05:02:34+00:00,prevista,prevista,85715 2026-12-10T11:00 Convocada,608446 10:00 Suspensa
 2026-12-10T06:02:50+00:00,prevista,prevista,85715 2026-12-10T11:00 Convocada,608446 10:00 Suspensa
 2026-12-10T07:02:39+00:00,prevista,prevista,85715 2026-12-10T11:00 Convocada,608446 10:00 Suspensa
+2026-12-10T08:02:45+00:00,prevista,prevista,85715 2026-12-10T11:00 Convocada,608446 10:00 Suspensa
+2026-12-10T08:50:11+00:00,erro,prevista,falhou: https://dadosabertos.camara.leg.br/api/v2/eventos?idOrgao=180&dataInicio=2026-12-10&dataFim=,608446 10:00 Suspensa
+2026-12-10T08:50:16+00:00,prevista,prevista,85715 2026-12-10T11:00 Convocada,608446 10:00 Suspensa
+2026-12-10T09:02:42+00:00,prevista,prevista,85715 2026-12-10T11:00 Convocada,608446 10:00 Suspensa

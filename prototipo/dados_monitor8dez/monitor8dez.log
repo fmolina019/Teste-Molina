@@ -72,3 +72,8 @@ SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
 SESSAO camara=prevista senado=prevista
+SESSAO camara=prevista senado=prevista
+SESSAO camara=erro senado=prevista
+SESSAO camara=prevista senado=prevista
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2476625-61/votos (HTTP Error 504: Gateway Timeout)
+SESSAO camara=prevista senado=prevista
