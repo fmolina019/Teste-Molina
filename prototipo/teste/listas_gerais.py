@@ -3,8 +3,11 @@
 menos as matérias que já têm textos próprios. Sem texto: a redação monta a matéria.
 
 Uso (em prototipo/): python3 teste/listas_gerais.py [--saida listas_votacoes.html]
+  [--inicio 2026-12-08T07:00] [--fim 2026-12-20T07:00] [--excluir 1228863,158351] [--cache saida/cache_listas]
+Com --cache, dias anteriores a ontem são lidos do disco depois da primeira coleta.
+Imprime "MUDOU" quando o conteúdo (sem a hora de atualização) difere da última geração.
 """
-import argparse, datetime as dt, html, sys
+import argparse, datetime as dt, hashlib, html, json, sys
 from collections import Counter
 from pathlib import Path
 
@@ -19,6 +22,20 @@ CSS = (RAIZ / "pagina_textos.css").read_text(encoding="utf-8")
 esc = html.escape
 
 
+CACHE = None
+FALHAS = []
+
+
+def coleta(f, d, hoje):
+    arq = CACHE / f"{f.__name__}_{d}.json" if CACHE else None
+    if arq and arq.exists():
+        return json.loads(arq.read_text(encoding="utf-8"))
+    r = f(d.isoformat())
+    if arq and d < hoje - dt.timedelta(days=1):
+        arq.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
+    return r
+
+
 def votacoes():
     hoje = dt.datetime.now(BRT).date()
     d, fim = dt.date.fromisoformat(INICIO[:10]), min(dt.date.fromisoformat(FIM[:10]), hoje)
@@ -26,8 +43,9 @@ def votacoes():
     while d <= fim:
         for f in (listas.camara, listas.senado):
             try:
-                out += f(d.isoformat())
+                out += coleta(f, d, hoje)
             except Exception as e:  # um dia sem resposta não derruba a página
+                FALHAS.append(f"{f.__name__} {d}")
                 print(f"aviso: {f.__name__} {d}: {e}", file=sys.stderr)
         d += dt.timedelta(days=1)
     vs = [v for v in out if str(v["pauta"].get("id_proposicao")) not in EXCLUIR and not v.get("secreta")
@@ -96,11 +114,29 @@ def cartao(k, v):
 </section>"""
 
 
+def periodo():
+    f = lambda x: dt.datetime.fromisoformat(x).strftime("%-d/%m, %-Hh")
+    return f"de {f(INICIO)} a {f(FIM)}" if FIM < "2026-12-19" else f"desde {f(INICIO)}"
+
+
 def main():
+    global INICIO, FIM, EXCLUIR, CACHE
     ap = argparse.ArgumentParser()
     ap.add_argument("--saida", default=str(RAIZ / "listas_votacoes.html"))
+    ap.add_argument("--inicio", default=INICIO)
+    ap.add_argument("--fim", default=FIM)
+    ap.add_argument("--excluir", default=",".join(sorted(EXCLUIR)))
+    ap.add_argument("--cache")
     a = ap.parse_args()
+    INICIO, FIM = a.inicio, a.fim
+    EXCLUIR = {x for x in a.excluir.split(",") if x}
+    if a.cache:
+        CACHE = Path(a.cache)
+        CACHE.mkdir(parents=True, exist_ok=True)
     vs = votacoes()
+    if FALHAS and a.cache:  # modo serviço: página incompleta não substitui a anterior
+        print(a.saida, 0, "votações", "FALHOU", "; ".join(FALHAS))
+        sys.exit(1)
     agora = dt.datetime.now(BRT).strftime("%d/%m às %H:%M")
     corpo = "".join(cartao(k, v) for k, v in enumerate(vs)) or \
         '<p class="vazio">Nenhuma votação nominal no período, fora as duas matérias acompanhadas à parte.</p>'
@@ -109,7 +145,7 @@ def main():
 <style>{CSS}
 .vot{{border-top:2px solid var(--rule);padding-top:6px;margin-top:22px}}</style>
 <header class="band"><div class="wrap"><h1>Listas de votação nominal</h1>
-<p class="lede">Câmara e Senado, de 8/12, 7h, a 10/12, 7h (horário de Brasília), mais recentes primeiro. Fora a PEC 32/2015 e o PL 2720/2023, que têm páginas próprias.
+<p class="lede">Câmara e Senado, {periodo()} (horário de Brasília), mais recentes primeiro.{" Fora a PEC 32/2015 e o PL 2720/2023, que têm páginas próprias." if EXCLUIR else ""}
 Listas oficiais conferidas com o placar, sem texto: a redação monta a matéria. Atualizado em {agora} ({len(vs)} votações).</p></div></header>
 <main class="band"><div class="wrap">{corpo}</div></main>
 <script>{{
@@ -119,8 +155,13 @@ document.querySelectorAll('.acoes button').forEach(b=>b.addEventListener('click'
  try{{await navigator.clipboard.writeText(v);em.textContent='Copiado'}}catch(e){{em.textContent='Não deu para copiar: selecione o texto'}}
  setTimeout(()=>em.textContent='',2500)}}));
 }}</script>"""
-    Path(a.saida).write_text(out, encoding="utf-8")
-    print(a.saida, len(vs), "votações")
+    marca = Path(a.saida).with_suffix(".hash")
+    h = hashlib.sha256(out.replace(agora, "").encode()).hexdigest()
+    antes = marca.read_text().strip() if marca.exists() else ""
+    if h != antes:
+        Path(a.saida).write_text(out, encoding="utf-8")
+        marca.write_text(h)
+    print(a.saida, len(vs), "votações", "MUDOU" if h != antes else "igual")
 
 
 if __name__ == "__main__":

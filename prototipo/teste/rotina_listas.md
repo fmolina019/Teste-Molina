@@ -1,0 +1,81 @@
+# Rotina: página de listas de votação nominal até 19/12/2026
+
+## Objetivo
+
+Manter a página https://claude.ai/artifact/EnUad8DHTrnrUU3xKnNBSn com as listas nominais
+(geral e por partido) de toda votação nominal aberta do plenário da Câmara e do Senado,
+publicada assim que a lista oficial sai na API, até o fim das sessões de 19/12/2026
+(horário de Brasília). A redação do UOL usa a página para montar matérias. Não há texto:
+só listas conferidas com o placar.
+
+Ficam fora a PEC 32/2015 e o PL 2720/2023, que têm páginas próprias em outra sessão.
+
+## Gasto mínimo (regra principal)
+
+- Cada rodada usa no máximo quatro chamadas:
+  1. o ciclo;
+  2. a publicação, só se o ciclo disser PUBLICAR;
+  3. o vigia;
+  4. a resposta.
+- Não ler arquivos grandes, não abrir o HTML da página, não usar subagentes, não pesquisar na web.
+- Respostas de uma a três linhas, em português: o que mudou na página e qualquer falha.
+- Não mexer no código, salvo se uma falha impedir a publicação por mais de uma rodada.
+  Nesse caso, a correção deve ser a menor possível, com commit.
+
+## Primeira rodada (só uma vez)
+
+1. Usar o branch próprio: `git checkout -B claude/listas-votacoes`
+2. Ler a página uma vez: Artifact com `action: "read"` e a URL acima (sem isso a publicação é recusada).
+3. Fazer a rodada normal abaixo.
+
+## Rodada normal
+
+Acontece quando a tarefa agendada acorda a sessão, de hora em hora, ou quando o vigia termina
+porque saiu votação nova.
+
+1. Rodar o ciclo:
+   ```
+   bash /home/user/Teste-Molina/prototipo/teste/ciclo_listas.sh
+   ```
+   (Usar o caminho real do repositório se for outro.) O ciclo faz tudo de uma vez:
+   - encerra o vigia antigo;
+   - reinicia o monitor se ele não estiver rodando, por exemplo depois de um reinício do contêiner;
+   - resume a última hora;
+   - regenera `prototipo/listas_votacoes.html`;
+   - faz commit e push.
+2. Se aparecer `PUBLICAR`: publicar com Artifact, `file_path` igual a `prototipo/listas_votacoes.html`
+   (caminho absoluto) e `url` igual à URL acima. Se a primeira tentativa for negada, repetir uma vez com `url`.
+3. Se aparecer `FALHOU` (a API não respondeu para algum dia): não publicar, porque a página anterior
+   continua valendo. Rodar o ciclo de novo uma vez. Se falhar de novo, fica para a próxima rodada.
+4. Relançar o vigia em segundo plano (`run_in_background: true`, `timeout: 7200000`):
+   ```
+   cd /home/user/Teste-Molina/prototipo && sleep 30; bash teste/vigia.sh monitorlistas TUDO
+   ```
+   O vigia termina quando o monitor registra votação nominal nova, e isso acorda a sessão.
+5. Responder em uma a três linhas.
+
+## O que é normal
+
+- **Senado:** a votação aparece primeiro na API sem nomes. O monitor só a registra quando os nomes
+  saem, de 35 min a 1 h depois. O PDF oficial é gerado segundos após o fim da votação, mas vai para
+  a API junto com os nomes. Não há fonte pública mais rápida conhecida.
+- **Câmara:** a lista sai de 25 s a 7 min depois do registro da votação.
+- **Erros de conexão nas APIs** (503, 504, "Connection reset"): o próximo ciclo do monitor recupera.
+  Só mencionar se houver mais de 20 erros numa hora.
+- **Lista marcada "LISTA NÃO FECHA COM O PLACAR":** publicar assim mesmo, porque a página avisa, e citar na resposta.
+- **Votação secreta:** não entra na página.
+- **Fins de semana:** a tarefa agendada não acorda a sessão. Se houver sessão extraordinária no sábado ou domingo,
+  a redação avisa.
+
+## Fim
+
+Na rodada de 19/12 em que as duas Casas estiverem sem sessão em andamento depois das 18h, ou quando
+o ciclo imprimir `FIM`:
+
+1. Rodar o ciclo uma última vez e publicar se aparecer PUBLICAR.
+2. Encerrar o monitor: `pkill -f "monitor.py .*monitorlistas"`. Não relançar o vigia.
+3. Apagar a tarefa agendada desta sessão (delete_trigger; o id está em list_triggers, nome "Listas de votação").
+4. Responder com o total de votações da página e o link.
+
+Se às 23h07 de 19/12 alguma sessão ainda estiver em andamento, agendar com send_later uma nova
+rodada para daqui a 60 min, e repetir até a sessão acabar.
