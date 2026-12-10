@@ -29,6 +29,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
 import coletor as c
+import mapa_senado
 
 OUT = c.SAIDA / "listas"
 TOTAL_CAMARA, TOTAL_SENADO = 513, 81
@@ -283,8 +284,18 @@ def senado(data: str) -> list[dict]:
     for v in vs:
         secreta = v.get("votacaoSecreta") == "S"
         o = ob_seq.get(v.get("sequencialVotacao"), {})
-        nominal = []
-        for x in v.get("votos", []):
+        nominal, fonte = [], "api"
+        if not v.get("votos") and not secreta and v.get("codigoMateria"):
+            # API ainda sem nomes: prévia pelo mapa de votação do Senado (sai antes)
+            try:
+                mv = mapa_senado.votos(v["codigoMateria"], v["codigoSessaoVotacao"])
+            except Exception:
+                mv = None
+            if mv:
+                fonte = "mapa"
+                nominal = [{"id": "mapa:" + x["nome"], "nome": x["nome"], "partido": x["partido"], "uf": x["uf"], "voto": x["voto"]}
+                           for x in mv]
+        for x in v.get("votos") or []:
             sig = x.get("siglaVotoParlamentar")
             rotulo = x.get("descricaoVotoParlamentar")  # legenda oficial para códigos de ausência
             voto = sig if sig in ("Sim", "Não", "Abstenção", "Votou") or not rotulo else f"{rotulo} ({sig})"
@@ -321,6 +332,7 @@ def senado(data: str) -> list[dict]:
             "url_api": f"{c.SENADO}/votacao?codigoSessao={v.get('codigoSessao')}",
             # texto da ata ligado à votação: diz se a matéria "vai à sanção" ou volta à Câmara
             "informe": (v.get("informeLegislativo") or {}).get("texto"),
+            "fonte": fonte,
         }
         saida.append({"pauta": pauta, "secreta": secreta,
                       "validacao": validar(nominal, TOTAL_SENADO, oficial, secreta),

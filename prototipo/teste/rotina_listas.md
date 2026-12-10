@@ -59,9 +59,10 @@ porque saiu votação nova.
 
 ## O que é normal
 
-- **Senado:** a votação aparece primeiro na API sem nomes. O monitor só a registra quando os nomes
-  saem, de 35 min a 1 h depois. O PDF oficial é gerado segundos após o fim da votação, mas vai para
-  a API junto com os nomes. Não há fonte pública mais rápida conhecida.
+- **Senado:** a votação aparece primeiro na API sem nomes. Nesse intervalo, o monitor e a página usam
+  a prévia do "Mapa de Votação Nominal" do Senado (`mapa_senado.py`), que sai antes. Na página, a prévia
+  aparece marcada como "PRÉVIA pelo mapa de votação do Senado". Quando os nomes saem na API, de 35 min
+  a 1 h depois, o vigia acorda de novo e a página troca a prévia pela lista oficial: é só publicar.
 - **Câmara:** a lista sai de 25 s a 7 min depois do registro da votação.
 - **Erros de conexão nas APIs** (503, 504, "Connection reset"): o próximo ciclo do monitor recupera.
   Só mencionar se houver mais de 20 erros numa hora.
