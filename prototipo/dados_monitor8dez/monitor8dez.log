@@ -151,3 +151,8 @@ SESSAO camara=prevista senado=sem sessão
 SESSAO camara=erro senado=sem sessão
 SESSAO camara=prevista senado=sem sessão
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/582806-147/votos (HTTP Error 504: Gateway Timeout)
+SESSAO camara=prevista senado=sem sessão
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-08&dataFim=2026-12-12&itens=95&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-08&dataFim=2026-12-12&itens=98&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes?idOrgao=180&dataInicio=2026-12-07&dataFim=2026-12-12&itens=53&pagina=1&ordem=DESC&ordenarPor=dataHoraRegistro (HTTP Error 504: Gateway Timeout)
+fim do monitor

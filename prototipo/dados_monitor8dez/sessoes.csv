@@ -119,3 +119,4 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-11T08:03:06+00:00,prevista,sem sessão,85725 2026-12-11T10:00 Convocada,
 2026-12-11T08:32:14+00:00,erro,sem sessão,falhou: https://dadosabertos.camara.leg.br/api/v2/eventos?idOrgao=180&dataInicio=2026-12-11&dataFim=,
 2026-12-11T08:33:02+00:00,prevista,sem sessão,85725 2026-12-11T10:00 Convocada,
+2026-12-11T09:02:39+00:00,prevista,sem sessão,85725 2026-12-11T10:00 Convocada,
