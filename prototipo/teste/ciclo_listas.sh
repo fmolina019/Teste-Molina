@@ -42,9 +42,9 @@ print(f"monitor: {len(r)} ciclos ({len(h)} na última hora), erros na hora {sum(
 print(f"sessão: Câmara {s.get('camara_detalhe', '?')} | Senado {s.get('senado_detalhe', '?')}")
 PY
 
-# base do vigia: votações no estado antes de gerar a página; o vigia conta a partir daqui,
+# base do vigia: votações no estado (mais votos retificados) antes de gerar a página; o vigia conta a partir daqui,
 # e assim não perde votação registrada entre esta rodada e o relançamento dele
-python3 -c "import json;print(len(json.load(open('saida/$P/estado.json'))['votos']))" \
+python3 -c "import json,sys;sys.path.insert(0,'teste');import retificacoes as r;print(len(json.load(open('saida/$P/estado.json'))['votos'])+r.total('$P'))" \
   > saida/$P/base_vigia 2>/dev/null || rm -f saida/$P/base_vigia
 
 python3 teste/listas_gerais.py --inicio $INICIO --fim $FIM --cache saida/cache_listas 2>/dev/null \

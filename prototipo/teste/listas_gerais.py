@@ -14,6 +14,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 import listas, textos as T  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import retificacoes  # noqa: E402
 
 INICIO, FIM = "2026-12-08T07:00", "2026-12-10T07:00"  # horário de Brasília
 EXCLUIR = {"1228863", "158351"}  # PEC 32/2015 (Câmara) e PL 2720/2023 (Senado)
@@ -24,16 +26,49 @@ esc = html.escape
 
 CACHE = None
 FALHAS = []
+RETIF = {}  # {(casa, id_votacao): [retificações]} lidas do monitor
 
 
 def coleta(f, d, hoje):
     arq = CACHE / f"{f.__name__}_{d}.json" if CACHE else None
     if arq and arq.exists():
-        return json.loads(arq.read_text(encoding="utf-8"))
+        r = json.loads(arq.read_text(encoding="utf-8"))
+        # dia em cache com voto retificado depois da gravação: busca de novo na API
+        desde = dt.datetime.fromtimestamp(arq.stat().st_mtime, dt.timezone.utc).isoformat()
+        if not any(x["detectado_em_utc"] > desde for v in r for x in RETIF.get(chave(v), [])):
+            return r
     r = f(d.isoformat())
     if arq and d < hoje - dt.timedelta(days=1):
         arq.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
     return r
+
+
+def chave(v):
+    return ("Câmara" if v["pauta"]["casa"].startswith("Câmara") else "Senado", str(v["pauta"]["id_votacao"]))
+
+
+def quando_br(utc):
+    return dt.datetime.fromisoformat(utc).astimezone(BRT).strftime("%d/%m às %H:%M")
+
+
+def alerta(v):
+    """Aviso de votos retificados depois que a lista saiu; a lista abaixo já traz a versão corrigida."""
+    rs = RETIF.get(chave(v))
+    if not rs:
+        return ""
+    h = {str(k): r for k, r in T.historico([v]).items()}
+    itens = []
+    for x in rs:
+        pid, _, nome = x["parlamentar"].partition("|")
+        r = h.get(pid)
+        quem = f"{r['nome']} ({T.partido(r['partido'])}-{r['uf']})" if r else (nome or pid)
+        itens.append(f"<li>{esc(quem)}: {esc(x['antes'])} &rarr; {esc(x['depois'])} "
+                     f"(detectado em {esc(quando_br(x['detectado_em_utc']))})</li>")
+    n = len(rs)
+    casa = chave(v)[0]
+    return (f'<div class="alerta" role="alert"><b>&#9888; {n} {"voto retificado" if n == 1 else "votos retificados"} '
+            f'pela {"Câmara" if casa == "Câmara" else "Senado"} depois que a lista saiu.</b> '
+            f'As listas abaixo já trazem a versão corrigida.<ul>{"".join(itens)}</ul></div>')
 
 
 def votacoes():
@@ -112,7 +147,8 @@ def cartao(k, v):
     if p.get("fonte") == "mapa":
         conf = ("PRÉVIA pelo mapa de votação do Senado, " + ("confere com o placar" if v["validacao"].get("ok")
                 else "NÃO FECHA COM O PLACAR: revisar") + "; a lista oficial da API substitui esta assim que sair")
-    return f"""<section class="vot">
+    return f"""<section class="vot" id="v{esc(str(p['id_votacao']))}">
+{alerta(v)}
 <h2>{esc(p['materia'] or 'Sem matéria')} <small>{'Câmara' if camara else 'Senado'} · {esc(hora)} · votação {esc(str(p['id_votacao']))}</small></h2>
 <p class="nota">{esc((p.get('ementa') or '')[:400])}</p>
 <p>{('<b>O que foi votado:</b> ' + esc(p.get('o_que_foi_votado') or '') + '<br>') if (p.get('o_que_foi_votado') or '') != str(p.get('resultado') or '') else ''}<b>Resultado:</b> {esc(str(p.get('resultado') or ''))}<br>
@@ -142,17 +178,30 @@ def main():
     if a.cache:
         CACHE = Path(a.cache)
         CACHE.mkdir(parents=True, exist_ok=True)
+    RETIF.update(retificacoes.ler())
     vs = votacoes()
     if FALHAS and a.cache:  # modo serviço: página incompleta não substitui a anterior
         print(a.saida, 0, "votações", "FALHOU", "; ".join(FALHAS))
         sys.exit(1)
     agora = dt.datetime.now(BRT).strftime("%d/%m às %H:%M")
-    corpo = "".join(cartao(k, v) for k, v in enumerate(vs)) or \
+    com_retif = [v for v in vs if RETIF.get(chave(v))]
+    topo = ""
+    if com_retif:
+        n = sum(len(RETIF[chave(v)]) for v in com_retif)
+        links = "; ".join(f'<a href="#v{esc(str(v["pauta"]["id_votacao"]))}">{esc(v["pauta"]["materia"] or "votação")} '
+                          f'({esc(str(v["pauta"]["id_votacao"]))}): {len(RETIF[chave(v)])}</a>' for v in com_retif)
+        topo = (f'<div class="alerta" role="alert"><b>&#9888; Atenção: {n} {"voto foi retificado" if n == 1 else "votos foram retificados"} '
+                f'depois da publicação da lista oficial.</b> {links}.</div>')
+    corpo = topo + "".join(cartao(k, v) for k, v in enumerate(vs)) or \
         '<p class="vazio">Nenhuma votação nominal no período, fora as duas matérias acompanhadas à parte.</p>'
     out = f"""<title>Listas de votação</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>{CSS}
-.vot{{border-top:2px solid var(--rule);padding-top:6px;margin-top:22px}}</style>
+.vot{{border-top:2px solid var(--rule);padding-top:6px;margin-top:22px}}
+.alerta{{border:2px solid var(--hot);color:var(--hotink);background:var(--paper);padding:10px 14px;margin:14px 0;border-radius:6px;animation:pisca 1.2s ease-in-out infinite}}
+.alerta ul{{margin:6px 0 0 18px;padding:0}}.alerta a{{color:inherit}}
+@keyframes pisca{{50%{{border-color:transparent;box-shadow:0 0 0 4px var(--hot)}}}}
+@media (prefers-reduced-motion: reduce){{.alerta{{animation:none}}}}</style>
 <header class="band"><div class="wrap"><h1>Listas de votação nominal</h1>
 <p class="lede">Câmara e Senado, {periodo()} (horário de Brasília), mais recentes primeiro.{" Fora a PEC 32/2015 e o PL 2720/2023, que têm páginas próprias." if EXCLUIR else ""}
 Listas oficiais conferidas com o placar, sem texto: a redação monta a matéria. Atualizado em {agora} ({len(vs)} votações).</p></div></header>

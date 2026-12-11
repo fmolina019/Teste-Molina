@@ -12,8 +12,9 @@ if [[ "$P" == */* ]]; then CASA=senado; else CASA=camara; fi
 conta() { python3 - "$E" "$P" "$CASA" <<'PY' 2>/dev/null || echo 0
 import json, sys
 e, p, casa = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
-if p == "TUDO":
-    print(len(e["votos"]))
+if p == "TUDO":  # votação nova ou voto retificado depois que a lista saiu
+    sys.path.insert(0, "/home/user/Teste-Molina/prototipo/teste"); import retificacoes
+    print(len(e["votos"]) + retificacoes.total(sys.argv[1].split("/")[-2]))
 elif p == "TODAS":  # qualquer votação fora das matérias com textos próprios
     print(sum(1 for k in e["votos"] if not k.split(":", 1)[1].startswith("1228863-")
               and e["meta"].get(k, {}).get("materia") != "PL 2720/2023"))

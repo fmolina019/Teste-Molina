@@ -73,6 +73,9 @@ porque saiu votação nova.
 - **Erros de conexão nas APIs** (503, 504, "Connection reset"): o próximo ciclo do monitor recupera.
   Só mencionar se houver mais de 20 erros numa hora.
 - **Lista marcada "LISTA NÃO FECHA COM O PLACAR":** publicar assim mesmo, porque a página avisa, e citar na resposta.
+- **Voto retificado depois que a lista saiu** (um voto que já constava e mudou, ex.: Sim -> Abstenção):
+  o monitor registra em `mudancas.csv`, o vigia acorda a sessão e a página mostra um alerta piscando
+  no topo e na votação, com nome, voto antes e depois. É só publicar e citar na resposta.
 - **Votação secreta:** não entra na página.
 - **Fins de semana:** a tarefa agendada não acorda a sessão. Se houver sessão extraordinária no sábado ou domingo,
   a redação avisa.
