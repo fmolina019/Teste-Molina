@@ -119,6 +119,23 @@ def validar(nominal, total_casa, oficial: dict, secreta: bool) -> dict:
 
 
 # ------------------------------------------------------------------ Câmara
+_presidente = {}
+
+
+def presidente_camara(dia: str) -> set:
+    """Ids de quem era presidente da Câmara no dia, pela composição da Mesa Diretora (órgão 4).
+    Se a consulta falhar, devolve vazio e a regra do suplente segue como antes."""
+    if dia not in _presidente:
+        try:
+            q = f"dataInicio={dia}&dataFim={dia}&itens=100"
+            membros = c.get_json(f"{c.CAMARA}/orgaos/4/membros?{q}", "camara", "mesa").get("dados", [])
+            _presidente[dia] = {m["id"] for m in membros if (m.get("titulo") or "").strip() == "Presidente"}
+        except Exception as e:
+            print(f"camara: mesa diretora indisponível ({e}); regra do suplente sem exceção", file=sys.stderr)
+            _presidente[dia] = set()
+    return _presidente[dia]
+
+
 def camara(data: str) -> list[dict]:
     cr = c.Cronometro()
     # Nominal = tem placar na descrição OU já tem lista de votos. Em 3/12 a votação do texto-base do
@@ -189,10 +206,19 @@ def camara(data: str) -> list[dict]:
         # Quem votou mas não está na relação de exercício assumiu no dia (suplente) e a API ainda lista
         # o titular. Se houver um único não votante da mesma UF e partido, é a vaga dele: sai da lista.
         # Caso de 3/12: Nelinho Freitas (MDB-CE) votou no lugar de Eunício Oliveira (MDB-CE), morto em 1º/12.
-        for did in sorted(vistos - set(todos)):
+        # O presidente da Câmara não vota quando preside e nunca é a vaga do suplente: fica fora da regra.
+        # Caso de 28/5/2026 (PEC 5/2023): Murilo Galdino (Republicanos-PB) tirava Hugo Motta da lista.
+        # Também fica fora quem já estava em exercício na véspera: não assumiu no dia, está saindo
+        # (no mesmo caso, Galdino deixou o mandato em 28/5 e a regra tirava Wilson Santiago do PL 1822/2024).
+        fora = vistos - set(todos)
+        if fora:
+            ant = (dt.date.fromisoformat(dia) - dt.timedelta(days=1)).isoformat()
+            fora -= set(elenco(ant))
+        pres = presidente_camara(dia) if fora else set()
+        for did in sorted(fora):
             d = next(x["deputado_"] for x in votos if x["deputado_"]["id"] == did)
             cand = [n for n in nominal if n["voto"] == NAO_VOTOU and n["uf"] == d.get("siglaUf")
-                    and n["partido"] == d.get("siglaPartido")]
+                    and n["partido"] == d.get("siglaPartido") and n["id"] not in pres]
             if len(cand) == 1:
                 nominal.remove(cand[0])
                 print(f"camara {i}: {d['nome']} votou fora da relação; sai {cand[0]['nome']}", file=sys.stderr)
