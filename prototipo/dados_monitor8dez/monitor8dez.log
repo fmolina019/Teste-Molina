@@ -123,3 +123,7 @@ SESSAO camara=prevista senado=encerrada
 SESSAO camara=em andamento senado=encerrada
 SESSAO camara=em andamento senado=encerrada
 SESSAO camara=em andamento senado=encerrada
+SESSAO camara=em andamento senado=encerrada
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2368275-79/votos (<urlopen error [Errno 104] Connection reset by peer>)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2458742-130/votos (<urlopen error [Errno 104] Connection reset by peer>)
+SESSAO camara=em andamento senado=encerrada
