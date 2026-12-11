@@ -139,3 +139,5 @@ erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2462635-
 SESSAO camara=sem sessão senado=sem sessão
 SESSAO camara=sem sessão senado=sem sessão
 SESSAO camara=prevista senado=sem sessão
+SESSAO camara=prevista senado=sem sessão
+SESSAO camara=prevista senado=sem sessão
