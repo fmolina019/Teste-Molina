@@ -128,3 +128,6 @@ erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2368275-
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2458742-130/votos (<urlopen error [Errno 104] Connection reset by peer>)
 SESSAO camara=em andamento senado=encerrada
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2562481-63/votos (<urlopen error [Errno 104] Connection reset by peer>)
+SESSAO camara=em andamento senado=encerrada
+SESSAO camara=erro senado=encerrada
+SESSAO camara=em andamento senado=encerrada
