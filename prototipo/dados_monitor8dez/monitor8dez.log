@@ -141,3 +141,8 @@ SESSAO camara=sem sessão senado=sem sessão
 SESSAO camara=prevista senado=sem sessão
 SESSAO camara=prevista senado=sem sessão
 SESSAO camara=prevista senado=sem sessão
+SESSAO camara=erro senado=sem sessão
+SESSAO camara=prevista senado=sem sessão
+SESSAO camara=prevista senado=erro
+SESSAO camara=prevista senado=sem sessão
+SESSAO camara=prevista senado=sem sessão
