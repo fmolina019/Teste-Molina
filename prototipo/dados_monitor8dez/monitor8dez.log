@@ -131,3 +131,10 @@ erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2562481-
 SESSAO camara=em andamento senado=encerrada
 SESSAO camara=erro senado=encerrada
 SESSAO camara=em andamento senado=encerrada
+SESSAO camara=em andamento senado=encerrada
+NOVA Câmara:2119881-410  atraso=419s votos=455
+NOVA Câmara:2119881-412  atraso=28s votos=476
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2119881-410/votos (<urlopen error [Errno 104] Connection reset by peer>)
+erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2462635-67/votos (<urlopen error [Errno 104] Connection reset by peer>)
+SESSAO camara=sem sessão senado=sem sessão
+SESSAO camara=sem sessão senado=sem sessão
