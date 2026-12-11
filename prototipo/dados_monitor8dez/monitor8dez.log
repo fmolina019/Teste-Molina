@@ -138,3 +138,4 @@ erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2119881-
 erro camara: falhou: https://dadosabertos.camara.leg.br/api/v2/votacoes/2462635-67/votos (<urlopen error [Errno 104] Connection reset by peer>)
 SESSAO camara=sem sessão senado=sem sessão
 SESSAO camara=sem sessão senado=sem sessão
+SESSAO camara=prevista senado=sem sessão
