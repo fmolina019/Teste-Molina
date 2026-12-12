@@ -57,6 +57,14 @@ porque saiu votação nova.
    O vigia termina quando o monitor registra votação nominal nova, e isso acorda a sessão.
 5. Responder em uma a três linhas.
 
+## Reserva
+
+A sessão "Reserva das listas" (session_01QU99D9s4fKTHsA7VWFFVZX), em outro contêiner, roda monitor e
+vigia próprios (`teste/reserva.sh`) e manda mensagem a esta sessão quando surge votação nova ou voto
+retificado. Mensagem dela começando com "RESERVA:" é uma rodada normal: rodar o ciclo, publicar se
+aparecer PUBLICAR, relançar o vigia. Se a página sair "igual", é porque esta sessão já tinha publicado.
+Ela não publica nem faz commit.
+
 ## O que é normal
 
 - **Senado:** a votação aparece primeiro na API sem nomes. Nesse intervalo, o monitor e a página usam
@@ -89,6 +97,8 @@ rodada em que as duas Casas estiverem sem sessão em andamento, ou quando o cicl
 2. Encerrar o monitor: `pkill -f "monitor.py .*monitorlistas"`. Não relançar o vigia.
 3. Apagar a tarefa agendada desta sessão (delete_trigger; o id está em list_triggers, nome "Listas de votação")
    e as rodadas avulsas de 19/12 que ainda não dispararam (nomes "Listas 19/12 ...").
+   Encerrar a reserva: apagar a tarefa "Reserva das listas (hora em hora)" e arquivar a sessão
+   "Reserva das listas" (archive_session).
 4. Responder com o total de votações da página e o link.
 
 Se às 2h07 de 19/12 alguma sessão ainda estiver em andamento, agendar com send_later uma nova
