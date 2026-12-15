@@ -18,6 +18,11 @@ por isso são relançados de hora em hora, nos horários de sessão. Matérias, 
 
 ## Quando um vigia acordar
 
+Títulos e endereços (desde 15/12): gerar com `--titulo "Textos PL 2720/2023 (PEPs)"` ou
+`--titulo "Textos PEC 32/2015 (maioridade penal)"`, e publicar SEMPRE com o parâmetro `url` da página original
+(PL: https://claude.ai/artifact/NGPHBprWDbhGkUYUegnLdC; PEC: https://claude.ai/artifact/3LKtmHqoxGbvfAYpSe1QLj).
+Os endereços 4kTznczohghNpCsSrkB7bt e P3352v6anmrxFLbSDZtbnz são cópias criadas por engano em 15/12: não usar.
+
 Seguir "Quando o vigia acordar com votação da matéria" em `teste/rotina_8dez.md`, trocando a pasta por `monitor15dez`.
 Depois, relançar só o vigia que acordou.
 
