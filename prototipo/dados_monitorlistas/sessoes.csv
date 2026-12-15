@@ -39,3 +39,5 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-14T23:29:21+00:00,encerrada,sem sessão,85735 2026-12-14T18:19 Encerrada,
 2026-12-15T01:20:14+00:00,encerrada,sem sessão,85735 2026-12-14T18:19 Encerrada,
 2026-12-15T03:00:16+00:00,prevista,prevista,85757 2026-12-15T11:00 Convocada,594195 14:00 Agendada
+2026-12-15T10:01:53+00:00,prevista,erro,85757 2026-12-15T11:00 Convocada,falhou: https://legis.senado.leg.br/dadosabertos/plenario/agenda/dia/20261215?_t=1797328816576162915
+2026-12-15T10:04:58+00:00,prevista,prevista,85757 2026-12-15T11:00 Convocada,594195 14:00 Agendada
