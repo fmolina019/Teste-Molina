@@ -89,10 +89,31 @@ def votacoes():
     return sorted(vs, key=quando, reverse=True)
 
 
+VISTO = {}  # {(casa, id_votacao): "AAAA-MM-DDTHH:MM" (Brasília)} quando o monitor viu a votação pela 1ª vez
+
+
+def ler_visto(pasta="monitorlistas"):
+    import csv
+    arq = RAIZ / "saida" / pasta / "aparicoes.csv"
+    if not arq.exists():
+        return
+    for r in csv.DictReader(open(arq, encoding="utf-8")):
+        casa = "Senado" if r["casa"].startswith("Senado") else "Câmara"
+        try:
+            t = dt.datetime.fromisoformat(r["visto_em_utc"]).astimezone(BRT).strftime("%Y-%m-%dT%H:%M")
+        except ValueError:
+            continue
+        k = (casa, r["id"])
+        if k not in VISTO or t < VISTO[k]:
+            VISTO[k] = t
+
+
 def quando(v):
-    """Fim da votação; no Senado, antes da orientação de bancada sair, vale o dia da sessão."""
+    """Fim da votação. Sem horário na API (Senado antes da orientação de bancada sair), vale a hora em que
+    o monitor viu a votação pela primeira vez; sem isso, o dia da sessão."""
     p = v["pauta"]
-    return p.get("encerrada_em") or (f"{p['data_sessao']}T23:59" if p.get("data_sessao") else "")
+    return (p.get("encerrada_em") or VISTO.get(chave(v))
+            or (f"{p['data_sessao']}T23:59" if p.get("data_sessao") else ""))
 
 
 def lista_geral(v):
@@ -155,7 +176,10 @@ def cartao(k, v):
     pl = T.placar(v)
     placar = f"Sim: {pl['Sim']}; Não: {pl['Não']}" + (f"; Abstenção: {pl['Abstenção']}" if pl["Abstenção"] else "") + \
              (f"; Obstrução: {pl['Obstrução']}" if pl["Obstrução"] else "")
-    hora = (p.get("encerrada_em") or "")[:16].replace("T", " às ") or f"{p.get('data_sessao') or ''}, horário a confirmar"
+    hora = (p.get("encerrada_em") or "")[:16].replace("T", " às ")
+    if not hora and VISTO.get(chave(v)):
+        hora = VISTO[chave(v)].replace("T", " por volta de ") + " (horário aproximado: quando a votação apareceu)"
+    hora = hora or f"{p.get('data_sessao') or ''}, horário a confirmar"
     ori = []
     for o in v.get("orientacoes_brutas", []):
         quem, x = o.get("lideranca") or o.get("partido"), o.get("orientacao") or o.get("voto")
@@ -199,6 +223,7 @@ def main():
         CACHE = Path(a.cache)
         CACHE.mkdir(parents=True, exist_ok=True)
     RETIF.update(retificacoes.ler())
+    ler_visto()
     vs = votacoes()
     if FALHAS and a.cache:  # modo serviço: página incompleta não substitui a anterior
         print(a.saida, 0, "votações", "FALHOU", "; ".join(FALHAS))

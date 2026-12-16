@@ -8,7 +8,9 @@ publicada assim que a lista oficial sai na API, até o fim das sessões que avan
 (horário de Brasília). A redação do UOL usa a página para montar matérias. Não há texto:
 só listas conferidas com o placar.
 
-Ficam fora a PEC 32/2015 e o PL 2720/2023, que têm páginas próprias em outra sessão.
+Ficam fora só a PEC 32/2015 na Câmara e o PL 2720/2023 no Senado, que têm páginas próprias em outra
+sessão. Nas outras Casas elas entram normalmente (o PL 2720/2023 na Câmara e a PEC 32/2015 no Senado):
+a exclusão é pelo código da matéria em cada Casa, que é diferente.
 
 ## Gasto mínimo (regra principal)
 
