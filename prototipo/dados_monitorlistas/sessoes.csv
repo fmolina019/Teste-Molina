@@ -59,3 +59,5 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-16T02:11:43+00:00,em andamento,prevista,85757 2026-12-15T11:49 Em Andamento,594195 14:00 Suspensa
 2026-12-16T02:12:13+00:00,encerrada,prevista,85757 2026-12-15T11:49 Encerrada,594195 14:00 Suspensa
 2026-12-16T03:00:11+00:00,prevista,prevista,85774 2026-12-16T12:00 Convocada,612032 12:00 Suspensa
+2026-12-16T06:01:47+00:00,prevista,erro,85774 2026-12-16T12:00 Convocada,falhou: https://legis.senado.leg.br/dadosabertos/plenario/agenda/dia/20261216?_t=1797400811031976016
+2026-12-16T06:02:10+00:00,prevista,prevista,85774 2026-12-16T12:00 Convocada,612032 12:00 Suspensa
