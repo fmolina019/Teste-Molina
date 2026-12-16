@@ -77,7 +77,6 @@ def camara_nominais(data_ini: str, data_fim_incl: str) -> list[dict]:
 
 
 _N_CICLO = int(time.time() // 30)
-_VAZIAS = {}  # id da votação da Câmara -> quando foi vista pela primeira vez sem lista
 
 
 def camara_votos(ids: list[str], paralelo=8) -> dict[str, dict]:
@@ -191,19 +190,23 @@ def main():
         # Câmara
         try:
             vs = camara_nominais(ini, fim)
-            # Votação simbólica nunca ganha lista: depois de 20 min sem nomes, só entra na reconferência
-            # (a cada --recheck s). Sem isso, numa sessão longa cada ciclo pedia centenas de listas vazias.
+            # Votação simbólica nunca ganha lista: registrada há mais de 20 min e ainda sem nomes, só entra na
+            # reconferência (a cada --recheck s). Sem isso, num dia com centenas de votações simbólicas (834 em
+            # 16/12) cada ciclo pedia todas as listas vazias e levava 80 s em vez de 4 s.
             agora_ts = time.time()
+
+            def recente(v):
+                try:
+                    reg = dt.datetime.fromisoformat(v["dataHoraRegistro"]).replace(tzinfo=BRT).timestamp()
+                except Exception:  # noqa: BLE001  sem horário de registro: confere sempre
+                    return True
+                return agora_ts - reg < 1200
+
             alvo = [v for v in vs if recheck
-                    or (f"Câmara:{v['id']}" not in est["votos"] and agora_ts - _VAZIAS.get(v["id"], agora_ts) < 1200)
+                    or (f"Câmara:{v['id']}" not in est["votos"] and recente(v))
                     or (f"Câmara:{v['id']}" in est["votos"]
                         and agora_ts - est["meta"][f"Câmara:{v['id']}"]["visto"] < 3600)]
             vts = camara_votos([v["id"] for v in alvo])
-            for v in alvo:
-                if vts[v["id"]]:
-                    _VAZIAS.pop(v["id"], None)
-                else:
-                    _VAZIAS.setdefault(v["id"], agora_ts)
             for v in alvo:
                 if vts[v["id"]]:
                     registrar("Câmara", v["id"], v.get("proposicaoObjeto") or "", vts[v["id"]],
