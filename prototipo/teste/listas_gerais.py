@@ -26,7 +26,8 @@ esc = html.escape
 
 CACHE = None
 FALHAS = []
-RETIF = {}  # {(casa, id_votacao): [retificações]} lidas do monitor
+RETIF = {}
+SELECAO_DESDE = "2026-12-15"  # a partir desta data, a lista por partido permite escolher os partidos  # {(casa, id_votacao): [retificações]} lidas do monitor
 
 
 def coleta(f, d, hoje):
@@ -100,11 +101,11 @@ def lista_geral(v):
     return T.bloco_listas(g)
 
 
-def lista_partidos(v, camara):
+def lista_partidos(v, camara, marcavel=True):
     h = T.historico([v])
     orient = {o["partido"]: o.get("orientacao") for o in v.get("lista_por_partido", [])}
     casa_pl = "deputados" if camara else "senadores"
-    partes = []
+    partes, chips = [], []
     for sig, _ in Counter(r["partido"] for r in h.values()).most_common():
         membros = [r for r in h.values() if r["partido"] == sig]
         cont = Counter(r["votos"][0] for r in membros)
@@ -114,6 +115,7 @@ def lista_partidos(v, camara):
         nome = T.partido(sig)
         linha = f"{T.num(len(membros))} {casa_pl}: {resumo or 'nenhum voto'}" + (f"; {T.num(nv)} não {T.plural(nv, 'votou', 'votaram')}" if nv else "") + "."
         bloco = [f"<h2>{esc(nome)}</h2>", f"<p>{esc(linha[0].upper() + linha[1:])}</p>"]
+        chips.append((sig, nome, len(membros)))
         if orient.get(sig):
             bloco.append(f"<p>Orientação do partido: {esc(orient[sig].split(' (via ')[0])}.</p>")
         g = T.listas_por_voto(membros, ["votação"], com_partido=False)
@@ -122,8 +124,24 @@ def lista_partidos(v, camara):
         sem = sorted((r for r in membros if r["votos"][0] not in T.VOTOU), key=lambda r: listas.sem_acento(r["nome"]))
         if sem:
             bloco.append(T.cabecalho(T.TITULO_LISTA["Não votou"]) + "\n\n" + T.ul([T.item(r, "", False) for r in sem]))
-        partes.append("\n\n".join(bloco))
-    return "\n\n".join(partes)
+        if marcavel:
+            partes.append(f'<div class="pt" data-p="{esc(sig)}">'
+                          f'<button class="cp" type="button" data-cp="{esc(sig)}">Copiar só este partido</button>\n'
+                          + "\n\n".join(bloco) + "</div>")
+        else:
+            partes.append("\n\n".join(bloco))
+    return "\n\n".join(partes), chips
+
+
+def bloco_partidos(chave, rotulo, corpo, chips):
+    """Lista por partido: o usuário marca os partidos (nenhum marcado ao abrir) e copia só os marcados."""
+    bts = "".join(f'<button type="button" class="chip" data-p="{esc(sig)}" aria-pressed="false">'
+                  f'{esc(nome)} <small>{n}</small></button>' for sig, nome, n in chips)
+    return (f'<details class="t tp" id="{esc(chave)}"><summary><span>{esc(rotulo)}</span></summary>'
+            f'<div class="chips"><button type="button" class="todos">Selecionar todos</button>{bts}</div>'
+            f'<div class="acoes"><button data-c="h" disabled>Copiar HTML</button>'
+            f'<button data-c="t" disabled>Copiar texto</button><em>Selecione os partidos para copiar</em></div>'
+            f'<article>{corpo}</article></details>')
 
 
 def bloco(chave, rotulo, corpo):
@@ -155,7 +173,9 @@ def cartao(k, v):
 <b>Placar das listas:</b> {esc(placar)} ({esc(conf)})</p>
 {('<p class="nota"><b>Orientações:</b> ' + esc('; '.join(ori)) + '</p>') if ori else ''}
 {bloco(f'g{k}', 'Lista geral (nome, partido e estado)', lista_geral(v))}
-{bloco(f'p{k}', 'Lista por partido, da maior bancada para a menor', lista_partidos(v, camara))}
+{bloco_partidos(f'p{k}', 'Lista por partido, da maior bancada para a menor', *lista_partidos(v, camara))
+  if quando(v)[:10] >= SELECAO_DESDE else
+  bloco(f'p{k}', 'Lista por partido, da maior bancada para a menor', lista_partidos(v, camara, False)[0])}
 </section>"""
 
 
@@ -201,17 +221,44 @@ def main():
 .alerta{{border:2px solid var(--hot);color:var(--hotink);background:var(--paper);padding:10px 14px;margin:14px 0;border-radius:6px;animation:pisca 1.2s ease-in-out infinite}}
 .alerta ul{{margin:6px 0 0 18px;padding:0}}.alerta a{{color:inherit}}
 @keyframes pisca{{50%{{border-color:transparent;box-shadow:0 0 0 4px var(--hot)}}}}
-@media (prefers-reduced-motion: reduce){{.alerta{{animation:none}}}}</style>
+@media (prefers-reduced-motion: reduce){{.alerta{{animation:none}}}}
+.chips{{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}}
+.chips button{{font:600 13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}}
+.chips button small{{font-weight:400;color:var(--soft)}}
+.chips .chip[aria-pressed="true"]{{background:var(--ink);color:var(--paper);border-color:var(--ink)}}
+.chips .chip[aria-pressed="true"] small{{color:inherit;opacity:.75}}
+.chips .todos{{border-color:var(--hotink);color:var(--hotink)}}
+.acoes button:disabled{{opacity:.4;cursor:default;background:transparent;color:var(--ink)}}
+.tp.sel .pt:not(.on){{opacity:.35}}
+.pt{{position:relative}}
+.pt .cp{{float:right;margin:14px 0 0 8px;font:600 12px Inter,sans-serif;min-height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--soft);cursor:pointer}}
+.pt .cp:hover{{border-color:var(--ink);color:var(--ink)}}</style>
 <header class="band"><div class="wrap"><h1>Listas de votação nominal</h1>
 <p class="lede">Câmara e Senado, {periodo()} (horário de Brasília), mais recentes primeiro.{" Fora a PEC 32/2015 e o PL 2720/2023, que têm páginas próprias." if EXCLUIR else ""}
 Listas oficiais conferidas com o placar, sem texto: a redação monta a matéria. Atualizado em {agora} ({len(vs)} votações).</p></div></header>
 <main class="band"><div class="wrap">{corpo}</div></main>
 <script>{{
-document.querySelectorAll('.acoes button').forEach(b=>b.addEventListener('click',async()=>{{
+const limpo=ps=>{{const w=document.createElement('div');ps.forEach(p=>{{const c=p.cloneNode(true);c.querySelectorAll('.cp').forEach(x=>x.remove());w.insertAdjacentHTML('beforeend',c.innerHTML.trim()+'\\n\\n')}});return w}};
+const texto=w=>{{document.body.appendChild(w);w.style.cssText='position:absolute;left:-9999px';const t=w.innerText;w.remove();return t}};
+const copiar=async(v,em,msg)=>{{try{{await navigator.clipboard.writeText(v);em.textContent=msg||'Copiado'}}catch(e){{em.textContent='Não deu para copiar: selecione o texto'}}}};
+const estado=d=>{{const cs=[...d.querySelectorAll('.chip')],on=cs.filter(c=>c.getAttribute('aria-pressed')==='true');
+ d.querySelectorAll('.pt').forEach(p=>p.classList.toggle('on',on.some(c=>c.dataset.p===p.dataset.p)));
+ d.classList.toggle('sel',on.length>0);
+ d.querySelector('.todos').textContent=on.length===cs.length?'Desmarcar todos':'Selecionar todos';
+ const n=on.length,em=d.querySelector('.acoes em');
+ d.querySelectorAll('.acoes button').forEach(b=>{{b.disabled=!n;b.textContent=(b.dataset.c==='h'?'Copiar HTML':'Copiar texto')+(n?(n===1?' (1 partido)':' ('+n+' partidos)'):'')}});
+ em.textContent=n?'':'Selecione os partidos para copiar'}};
+document.querySelectorAll('.tp').forEach(d=>{{
+ d.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{{c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');estado(d)}}));
+ d.querySelector('.todos').addEventListener('click',()=>{{const cs=[...d.querySelectorAll('.chip')],todos=cs.every(c=>c.getAttribute('aria-pressed')==='true');cs.forEach(c=>c.setAttribute('aria-pressed',todos?'false':'true'));estado(d)}});
+ d.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{{const em=d.querySelector('.acoes em');await copiar(texto(limpo([b.closest('.pt')])),em,'Partido copiado');setTimeout(()=>estado(d),2500)}}));
+ d.querySelectorAll('.acoes button').forEach(b=>b.addEventListener('click',async()=>{{
+  const em=d.querySelector('.acoes em'),ps=[...d.querySelectorAll('.pt.on')];if(!ps.length)return;
+  const w=limpo(ps);await copiar(b.dataset.c==='h'?w.innerHTML.trim():texto(w),em);setTimeout(()=>{{em.textContent=''}},2500)}}))}});
+document.querySelectorAll('details:not(.tp) .acoes button').forEach(b=>b.addEventListener('click',async()=>{{
  const d=b.closest('details'),em=d.querySelector('em');
  const v=b.dataset.c==='h'?d.querySelector('textarea').value:d.querySelector('article').innerText;
- try{{await navigator.clipboard.writeText(v);em.textContent='Copiado'}}catch(e){{em.textContent='Não deu para copiar: selecione o texto'}}
- setTimeout(()=>em.textContent='',2500)}}));
+ await copiar(v,em);setTimeout(()=>em.textContent='',2500)}}));
 }}</script>"""
     marca = Path(a.saida).with_suffix(".hash")
     h = hashlib.sha256(out.replace(agora, "").encode()).hexdigest()
