@@ -84,6 +84,10 @@ Ela não publica nem faz commit.
 - **Voto retificado depois que a lista saiu** (um voto que já constava e mudou, ex.: Sim -> Abstenção):
   o monitor registra em `mudancas.csv`, o vigia acorda a sessão e a página mostra um alerta piscando
   no topo e na votação, com nome, voto antes e depois. É só publicar e citar na resposta.
+- **Vigia acordou, mas a página saiu "igual":** a lista que o monitor viu às vezes ainda não chegou à
+  consulta que gera a página. Esperar 45 s e rodar o ciclo mais uma vez (`sleep 45;` antes do ciclo),
+  e publicar se aparecer PUBLICAR. Se ainda der "igual", é votação fora da página (PEC 32/2015,
+  PL 2720/2023 ou secreta) ou retificação nelas.
 - **Votação secreta:** não entra na página.
 - **Fins de semana:** a tarefa agendada não acorda a sessão. Se houver sessão extraordinária no sábado ou domingo,
   a redação avisa.
