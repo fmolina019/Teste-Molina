@@ -85,3 +85,6 @@ visto_em_utc,camara,senado,camara_detalhe,senado_detalhe
 2026-12-18T00:02:19+00:00,encerrada,encerrada,85794 2026-12-17T11:11 Encerrada; 85798 2026-12-17T16:00 Cancelada,614465 9:00 Encerrada; 609869 16:00 Agendada
 2026-12-18T01:17:44+00:00,encerrada,encerrada,85794 2026-12-17T11:11 Encerrada; 85798 2026-12-17T16:00 Cancelada,614465 9:00 Encerrada; 609869 16:00 Cancelada
 2026-12-18T03:00:26+00:00,prevista,sem sessão,85801 2026-12-18T10:00 Convocada,
+2026-12-18T10:02:54+00:00,encerrada,sem sessão,85801 2026-12-18T10:00 Cancelada,
+2026-12-18T10:03:19+00:00,prevista,sem sessão,85801 2026-12-18T10:00 Convocada,
+2026-12-18T10:03:42+00:00,encerrada,sem sessão,85801 2026-12-18T10:00 Cancelada,
