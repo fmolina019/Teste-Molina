@@ -30,3 +30,16 @@ Depois, relançar só o vigia que acordou.
 
 `pkill -f "monitor.py .*--pasta monitor15dez"; pkill -f "teste/vigia.sh monitor15dez"`, commit e push, e avisar no chat
 o que foi votado das duas matérias no período.
+
+## Janela extra de 24 h: 21/12, 6h, a 22/12, 6h (Brasília)
+
+Pedido em 21/12: religar os vigias da PEC 32/2015 e do PL 2720/2023 por 24 h a partir das 6h de 21/12.
+Mesma pasta (`monitor15dez`, já com o estado de 15 a 19/12) e mesmos comandos; o prazo do `ciclo_vigias.sh` passou
+para 22/12, 6h (2026-12-22T09:00Z). Rodadas de hora em hora, inclusive de madrugada, das 6h02 de 21/12 às 5h02 de 22/12,
+seguindo a seção "Rodada de hora em hora" acima (e "Quando um vigia acordar", se for o caso).
+
+Fim (22/12, 6h02, ou quando o `ciclo_vigias.sh` imprimir FIM): `pkill -f "monitor.py .*--pasta monitor15dez";
+pkill -f "teste/vigia.sh monitor15dez"`, commit e push, avisar no chat o que foi votado das duas matérias na janela e
+atualizar o relatório https://claude.ai/artifact/1gvaxgBfZvAApb7XdMwQhR (documento do Claude Docs) com uma seção
+sobre os vigias de 15 a 19/12 e de 21 a 22/12: votações das duas matérias, páginas de textos publicadas, reinícios
+do contêiner e falhas da API do Senado (erros 503).

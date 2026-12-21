@@ -1,8 +1,8 @@
 #!/bin/bash
-# Rodada de hora em hora dos vigias da PEC 32/2015 e do PL 2720/2023 (15 a 19/12/2026). Ver teste/rotina_15dez.md.
+# Rodada de hora em hora dos vigias da PEC 32/2015 e do PL 2720/2023 (15 a 19/12 e 21 a 22/12/2026). Ver teste/rotina_15dez.md.
 # Garante o monitor (destacado, sobrevive entre rodadas), mata os vigias velhos e resume a última hora.
 cd /home/user/Teste-Molina/prototipo || exit 1
-P=monitor15dez; FIM_TS=$(date -d 2026-12-19T09:00:00Z +%s)
+P=monitor15dez; FIM_TS=$(date -d 2026-12-22T09:00:00Z +%s)
 if [ "$(date +%s)" -ge "$FIM_TS" ]; then echo FIM; exit 0; fi
 pkill -f "teste/vigia.sh $P" 2>/dev/null
 if ! pgrep -f "monitor.py .*--pasta $P" >/dev/null; then
