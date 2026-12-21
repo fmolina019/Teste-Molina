@@ -9,10 +9,12 @@
 cd "$(dirname "$0")/.." || exit 1
 P=monitorlistas
 INICIO=2026-12-08T07:00
-FIM=2026-12-20T07:00                       # horário de Brasília
-FIM_TS=$(date -d "2026-12-20 03:00 -0300" +%s)
+FIM=2026-12-22T07:00                       # horário de Brasília
+INICIO_TS=$(date -d "2026-12-21 06:00 -0300" +%s)   # janela de 24 h: 21/12 6h a 22/12 6h
+FIM_TS=$(date -d "2026-12-22 06:00 -0300" +%s)
 AGORA=$(date +%s)
-if [ "$AGORA" -ge "$FIM_TS" ]; then echo "FIM: prazo encerrado (20/12, 3h)"; fi
+if [ "$AGORA" -lt "$INICIO_TS" ]; then echo "AGUARDANDO: a janela começa em 21/12, 6h"; exit 0; fi
+if [ "$AGORA" -ge "$FIM_TS" ]; then echo "FIM: prazo encerrado (22/12, 6h)"; fi
 pkill -f "teste/vigia.sh $P" 2>/dev/null
 
 if ! pgrep -f "monitor.py .*--pasta $P" >/dev/null; then

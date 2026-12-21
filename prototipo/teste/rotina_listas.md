@@ -1,4 +1,4 @@
-# Rotina: página de listas de votação nominal até 19/12/2026
+# Rotina: página de listas de votação nominal (janela atual: 21/12 6h a 22/12 6h)
 
 ## Objetivo
 
@@ -96,16 +96,17 @@ Ela não publica nem faz commit.
 
 ## Fim
 
-Na madrugada de 19/12 (sábado; rodadas avulsas às 0h07, 1h07 e 2h07, horário de Brasília), na primeira
-rodada em que as duas Casas estiverem sem sessão em andamento, ou quando o ciclo imprimir `FIM`:
+Janela atual (pedido de 21/12): monitoramento das duas Casas de 21/12, 6h, a 22/12, 6h (horário de Brasília).
+Antes das 6h de 21/12 o ciclo imprime `AGUARDANDO` e não faz nada: responda em uma linha.
+Às 6h07 de 22/12 (rodada avulsa "Listas 22/12 fim"), ou quando o ciclo imprimir `FIM`:
 
 1. Rodar o ciclo uma última vez e publicar se aparecer PUBLICAR.
 2. Encerrar o monitor: `pkill -f "monitor.py .*monitorlistas"`. Não relançar o vigia.
-3. Apagar a tarefa agendada desta sessão (delete_trigger; o id está em list_triggers, nome "Listas de votação")
-   e as rodadas avulsas de 19/12 que ainda não dispararam (nomes "Listas 19/12 ...").
-   Encerrar a reserva: apagar a tarefa "Reserva das listas (hora em hora)" e arquivar a sessão
-   "Reserva das listas" (archive_session).
-4. Responder com o total de votações da página e o link.
+3. Desativar a tarefa "Listas de votação" e a tarefa "Reserva das listas (hora em hora)"
+   (update_trigger, enabled=false) e arquivar a sessão "Reserva das listas".
+4. Gerar o relatório completo da plataforma de listas (votações captadas na janela, por Casa, horários,
+   tempo entre o fim da votação e a publicação, retificações, prévias do Senado, falhas e reinícios),
+   como artefato separado e privado, nunca na página pública. Responder com o link do relatório e
+   o total de votações da página.
 
-Se às 2h07 de 19/12 alguma sessão ainda estiver em andamento, agendar com send_later uma nova
-rodada para daqui a 60 min, e repetir até a sessão acabar.
+Rodadas que dispararem depois do Fim: não rodar o ciclo; responder em uma linha.

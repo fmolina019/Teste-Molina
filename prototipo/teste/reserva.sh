@@ -5,7 +5,9 @@
 # uso (de qualquer pasta, em segundo plano): bash prototipo/teste/reserva.sh
 cd "$(dirname "$0")/.." || exit 1
 P=monitorreserva
-FIM_TS=$(date -d "2026-12-20 03:00 -0300" +%s); AGORA=$(date +%s)
+FIM_TS=$(date -d "2026-12-22 06:00 -0300" +%s); AGORA=$(date +%s)
+INICIO_TS=$(date -d "2026-12-21 06:00 -0300" +%s)
+if [ "$AGORA" -lt "$INICIO_TS" ]; then sleep $((INICIO_TS - AGORA)); AGORA=$(date +%s); fi
 if [ "$AGORA" -ge "$FIM_TS" ]; then echo "FIM: prazo encerrado"; exit 0; fi
 mkdir -p saida
 if ! pgrep -f "monitor.py .*--pasta $P" >/dev/null; then
