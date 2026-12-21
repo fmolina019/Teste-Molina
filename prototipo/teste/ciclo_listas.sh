@@ -19,6 +19,7 @@ pkill -f "teste/vigia.sh $P" 2>/dev/null
 
 if ! pgrep -f "monitor.py .*--pasta $P" >/dev/null; then
   DUR=$((FIM_TS - AGORA)); [ $DUR -lt 600 ] && DUR=600
+  python3 -c "import json,sys;p='saida/$P/estado.json';e=json.load(open(p));e['fim']=$FIM_TS;json.dump(e,open(p,'w'))" 2>/dev/null
   setsid nohup python3 monitor.py --intervalo 30 --recheck 600 --dias 7 --duracao $DUR --pasta $P \
     >> saida/$P.log 2>&1 < /dev/null &
   echo "monitor iniciado"; sleep 20
